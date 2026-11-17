@@ -28,16 +28,20 @@ extension Color {
 struct StreamView: View {
     @ObservedObject private var receiver = MirrorReceiver.shared
     @ObservedObject private var carPlay = CarPlayState.shared
+    @AppStorage("drb.showPreview") private var showPreview = true
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 20) {
                     optionsCard
+                    if receiver.isStreaming { liveCard }
+                    qualityCard
                     previewSection
                     carPlayStatus
                 }
                 .padding()
+                .animation(.easeInOut(duration: 0.25), value: receiver.isStreaming)
             }
             .background(Color.black.ignoresSafeArea())
             .navigationTitle("بث")
@@ -47,7 +51,10 @@ struct StreamView: View {
 
     private var optionsCard: some View {
         VStack(spacing: 0) {
-            OptionRow(icon: "rectangle.on.rectangle", title: "انعكاس iPhone", subtitle: "شارك شاشتك مباشرة") {
+            OptionRow(icon: "rectangle.on.rectangle",
+                      title: "انعكاس iPhone",
+                      subtitle: receiver.isStreaming ? "شغّال الآن" : "شارك شاشتك مباشرة",
+                      highlight: receiver.isStreaming) {
                 BroadcastPicker.shared.present()
             }
             Divider().background(Color.white.opacity(0.1)).padding(.horizontal)
@@ -59,40 +66,113 @@ struct StreamView: View {
         .clipShape(RoundedRectangle(cornerRadius: 24))
     }
 
-    private var previewSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Text("معاينة الانعكاس").font(.headline)
+    // بطاقة البث المباشر: الإحصائيات + زر الإيقاف
+    private var liveCard: some View {
+        VStack(spacing: 14) {
+            HStack(spacing: 8) {
+                Circle().fill(Color.red).frame(width: 10, height: 10)
+                Text("الانعكاس شغّال").font(.headline)
                 Spacer()
-                HStack(spacing: 6) {
-                    Circle()
-                        .fill(receiver.isStreaming ? Color.green : Color.gray)
-                        .frame(width: 8, height: 8)
-                    Text(receiver.isStreaming ? "شغال · \(receiver.fps) إطار/ث" : "متوقف")
+            }
+            HStack(spacing: 10) {
+                StatTile(value: "\(receiver.fps)", label: "إطار/ث")
+                StatTile(value: "\(receiver.kbPerSecond)", label: "كيلوبايت/ث")
+                StatTile(value: resolutionText, label: "الدقة")
+            }
+            Button(role: .destructive) {
+                receiver.stopBroadcast()
+            } label: {
+                Label("إيقاف الانعكاس", systemImage: "stop.fill")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 14)
+                    .background(Color.red.opacity(0.18))
+                    .foregroundStyle(Color.red)
+                    .clipShape(RoundedRectangle(cornerRadius: 16))
+            }
+            Text("الرقم يقل لما تكون الشاشة ثابتة، هذا طبيعي.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .padding()
+        .background(Color.drbCard)
+        .clipShape(RoundedRectangle(cornerRadius: 24))
+        .transition(.opacity.combined(with: .move(edge: .top)))
+    }
+
+    private var resolutionText: String {
+        let s = receiver.resolution
+        guard s.width > 0 else { return "—" }
+        return "\(Int(s.width))×\(Int(s.height))"
+    }
+
+    // اختيار الجودة
+    private var qualityCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("جودة الانعكاس").font(.headline)
+            Picker("الجودة", selection: $receiver.quality) {
+                ForEach(MirrorQuality.allCases) { q in
+                    Text(q.title).tag(q)
+                }
+            }
+            .pickerStyle(.segmented)
+            Text(receiver.quality.subtitle)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            Divider().background(Color.white.opacity(0.1))
+            Toggle(isOn: $showPreview) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("إظهار المعاينة في الجوال")
+                    Text("اطفيها لتوفير البطارية")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
             }
-            ZStack {
-                RoundedRectangle(cornerRadius: 20).fill(Color.drbCard)
-                if let frame = receiver.latestFrame {
-                    Image(uiImage: frame)
-                        .resizable()
-                        .scaledToFit()
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                        .padding(8)
-                } else {
-                    VStack(spacing: 8) {
-                        Image(systemName: "rectangle.dashed")
-                            .font(.largeTitle)
-                            .foregroundStyle(.secondary)
-                        Text("اضغط «انعكاس iPhone» ثم «بدء المشاركة»")
-                            .font(.footnote)
+            .tint(Color.drbBlue)
+        }
+        .padding()
+        .background(Color.drbCard)
+        .clipShape(RoundedRectangle(cornerRadius: 24))
+    }
+
+    @ViewBuilder
+    private var previewSection: some View {
+        if showPreview {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Text("معاينة الانعكاس").font(.headline)
+                    Spacer()
+                    HStack(spacing: 6) {
+                        Circle()
+                            .fill(receiver.isStreaming ? Color.green : Color.gray)
+                            .frame(width: 8, height: 8)
+                        Text(receiver.isStreaming ? "شغّال" : "متوقف")
+                            .font(.caption)
                             .foregroundStyle(.secondary)
                     }
                 }
+                ZStack {
+                    RoundedRectangle(cornerRadius: 20).fill(Color.drbCard)
+                    if let frame = receiver.latestFrame, receiver.isStreaming {
+                        Image(uiImage: frame)
+                            .resizable()
+                            .interpolation(.medium)
+                            .scaledToFit()
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                            .padding(8)
+                    } else {
+                        VStack(spacing: 8) {
+                            Image(systemName: "rectangle.dashed")
+                                .font(.largeTitle)
+                                .foregroundStyle(.secondary)
+                            Text("اضغط «انعكاس iPhone» ثم «بدء المشاركة»")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                .frame(height: 320)
             }
-            .frame(height: 320)
         }
     }
 
@@ -114,11 +194,31 @@ struct StreamView: View {
     }
 }
 
+struct StatTile: View {
+    let value: String
+    let label: String
+    var body: some View {
+        VStack(spacing: 4) {
+            Text(value)
+                .font(.system(.title3, design: .rounded).bold())
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text(label).font(.caption).foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 12)
+        .background(Color.white.opacity(0.06))
+        .clipShape(RoundedRectangle(cornerRadius: 14))
+    }
+}
+
 struct OptionRow: View {
     let icon: String
     let title: String
     let subtitle: String
     var enabled = true
+    var highlight = false
     let action: () -> Void
 
     var body: some View {
@@ -132,7 +232,8 @@ struct OptionRow: View {
                     .clipShape(RoundedRectangle(cornerRadius: 16))
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title).font(.headline).foregroundStyle(.white)
-                    Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
+                    Text(subtitle).font(.subheadline)
+                        .foregroundStyle(highlight ? Color.green : Color.secondary)
                 }
                 Spacer()
                 Image(systemName: "arrow.up.left")
