@@ -45,6 +45,21 @@ final class MirrorReceiver: ObservableObject {
         let q = MirrorQuality(rawValue: UInt8(saved ?? Int(MirrorQuality.medium.rawValue))) ?? .medium
         quality = q
         qualityRaw = q.rawValue
+
+        // لما يرجع التطبيق من الخلفية: iOS ممكن يكون قفل منفذ الاستقبال، فنعيد تشغيله
+        NotificationCenter.default.addObserver(
+            forName: UIApplication.willEnterForegroundNotification,
+            object: nil, queue: .main
+        ) { [weak self] _ in
+            self?.restartListener()
+        }
+    }
+
+    private func restartListener() {
+        listener?.stateUpdateHandler = nil
+        listener?.cancel()
+        listener = nil
+        start()
     }
 
     func start() {
