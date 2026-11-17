@@ -1,0 +1,45 @@
+name: بناء درب (IPA)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: تثبيت XcodeGen
+        run: brew install xcodegen
+
+      - name: إنشاء مشروع Xcode
+        run: xcodegen generate
+
+      - name: بناء التطبيق بدون توقيع
+        run: |
+          xcodebuild \
+            -project DrbTV.xcodeproj \
+            -scheme DrbTV \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: تجهيز ملف IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/DrbTV.app Payload/
+          zip -qry DrbTV.ipa Payload
+
+      - name: رفع ملف IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: DrbTV-ipa
+          path: DrbTV.ipa
+          retention-days: 30

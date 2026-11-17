@@ -1,0 +1,70 @@
+name: DrbTV
+options:
+  bundleIdPrefix: com.hasem
+  deploymentTarget:
+    iOS: "16.0"
+  developmentLanguage: ar
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+targets:
+  DrbTV:
+    type: application
+    platform: iOS
+    sources:
+      - path: DrbTV
+      - path: Shared
+    dependencies:
+      - target: DrbBroadcast
+        embed: true
+      - sdk: ReplayKit.framework
+      - sdk: CarPlay.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hasem.drbtv
+        PRODUCT_NAME: DrbTV
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1"
+        # لاحقاً بعد اشتراك Apple Developer وموافقة CarPlay:
+        # CODE_SIGN_ENTITLEMENTS: DrbTV/DrbTV-CarPlay.entitlements
+    info:
+      path: DrbTV/Info.plist
+      properties:
+        CFBundleDisplayName: درب
+        CFBundleDevelopmentRegion: ar
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: true
+          UISceneConfigurations:
+            CPTemplateApplicationSceneSessionRoleApplication:
+              - UISceneConfigurationName: CarPlay
+                UISceneClassName: CPTemplateApplicationScene
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).CarPlaySceneDelegate
+  DrbBroadcast:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: DrbBroadcast
+      - path: Shared
+    dependencies:
+      - sdk: ReplayKit.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hasem.drbtv.broadcast
+        PRODUCT_NAME: DrbBroadcast
+        TARGETED_DEVICE_FAMILY: "1"
+    info:
+      path: DrbBroadcast/Info.plist
+      properties:
+        CFBundleDisplayName: درب
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.broadcast-services-upload
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SampleHandler
+          RPBroadcastProcessMode: RPBroadcastProcessModeSampleBuffer
