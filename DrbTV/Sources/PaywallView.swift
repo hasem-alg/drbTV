@@ -14,7 +14,28 @@ struct PaywallView: View {
                     header
 
                     if sub.products.isEmpty {
-                        ProgressView().tint(.white).padding(.top, 40)
+                        if sub.isLoading {
+                            ProgressView().tint(.white).padding(.top, 40)
+                        } else {
+                            VStack(spacing: 10) {
+                                Image(systemName: "hourglass")
+                                    .font(.largeTitle)
+                                    .foregroundStyle(.secondary)
+                                Text("خطط الاشتراك غير متاحة بعد")
+                                    .font(.headline)
+                                    .foregroundStyle(.white)
+                                Text("هذه الميزة قيد التفعيل من متجر آبل، أعد المحاولة لاحقاً.")
+                                    .font(.footnote)
+                                    .foregroundStyle(.secondary)
+                                    .multilineTextAlignment(.center)
+                                Button("إعادة المحاولة") {
+                                    Task { await sub.loadProducts() }
+                                }
+                                .font(.footnote.bold())
+                                .padding(.top, 4)
+                            }
+                            .padding(.top, 24)
+                        }
                     } else {
                         VStack(spacing: 12) {
                             ForEach(sub.products, id: \.id) { product in
