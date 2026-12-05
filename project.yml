@@ -7,8 +7,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.2.0"
-    CURRENT_PROJECT_VERSION: "4"
+    MARKETING_VERSION: "0.3.0"
+    CURRENT_PROJECT_VERSION: "5"
     DEVELOPMENT_TEAM: ""
     CODE_SIGN_STYLE: Automatic
 targets:
@@ -23,9 +23,10 @@ targets:
         embed: true
       - sdk: ReplayKit.framework
       - sdk: CarPlay.framework
+      - sdk: StoreKit.framework
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.hasem.drbtv
+        PRODUCT_BUNDLE_IDENTIFIER: com.hasem.waslah
         PRODUCT_NAME: DrbTV
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         TARGETED_DEVICE_FAMILY: "1"
@@ -34,7 +35,7 @@ targets:
     info:
       path: DrbTV/Info.plist
       properties:
-        CFBundleDisplayName: درب
+        CFBundleDisplayName: وصلة
         CFBundleDevelopmentRegion: ar
         LSRequiresIPhoneOS: true
         UILaunchScreen: {}
@@ -57,13 +58,13 @@ targets:
       - sdk: ReplayKit.framework
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.hasem.drbtv.broadcast
+        PRODUCT_BUNDLE_IDENTIFIER: com.hasem.waslah.broadcast
         PRODUCT_NAME: DrbBroadcast
         TARGETED_DEVICE_FAMILY: "1"
     info:
       path: DrbBroadcast/Info.plist
       properties:
-        CFBundleDisplayName: درب
+        CFBundleDisplayName: وصلة
         NSExtension:
           NSExtensionPointIdentifier: com.apple.broadcast-services-upload
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SampleHandler

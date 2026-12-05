@@ -4,6 +4,7 @@ import SwiftUI
 struct DrbTVApp: App {
     init() {
         MirrorReceiver.shared.start()
+        _ = SubscriptionManager.shared
     }
 
     var body: some Scene {

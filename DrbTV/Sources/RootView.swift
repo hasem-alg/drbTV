@@ -11,7 +11,7 @@ struct RootView: View {
                 .tabItem { Label("الأدوات", systemImage: "square.grid.2x2.fill") }
             ComingSoonView(title: "الأصوات", icon: "speaker.wave.2.fill")
                 .tabItem { Label("الأصوات", systemImage: "speaker.wave.2.fill") }
-            ComingSoonView(title: "حسابي", icon: "person.crop.circle.fill")
+            AccountView()
                 .tabItem { Label("حسابي", systemImage: "person.crop.circle.fill") }
         }
         .tint(Color.drbBlue)
@@ -28,7 +28,9 @@ extension Color {
 struct StreamView: View {
     @ObservedObject private var receiver = MirrorReceiver.shared
     @ObservedObject private var carPlay = CarPlayState.shared
+    @ObservedObject private var sub = SubscriptionManager.shared
     @AppStorage("drb.showPreview") private var showPreview = true
+    @State private var showPaywall = false
 
     var body: some View {
         NavigationStack {
@@ -46,6 +48,7 @@ struct StreamView: View {
             .background(Color.black.ignoresSafeArea())
             .navigationTitle("بث")
             .overlay(BroadcastPickerHost().frame(width: 1, height: 1), alignment: .topLeading)
+            .sheet(isPresented: $showPaywall) { PaywallView() }
         }
     }
 
@@ -53,9 +56,13 @@ struct StreamView: View {
         VStack(spacing: 0) {
             OptionRow(icon: "rectangle.on.rectangle",
                       title: "انعكاس iPhone",
-                      subtitle: receiver.isStreaming ? "شغّال الآن" : "شارك شاشتك مباشرة",
+                      subtitle: receiver.isStreaming ? "شغّال الآن" : (sub.isPro ? "شارك شاشتك مباشرة" : "يتطلب اشتراك وصلة Pro"),
                       highlight: receiver.isStreaming) {
-                BroadcastPicker.shared.present()
+                if sub.isPro {
+                    BroadcastPicker.shared.present()
+                } else {
+                    showPaywall = true
+                }
             }
             Divider().background(Color.white.opacity(0.1)).padding(.horizontal)
             OptionRow(icon: "folder", title: "فيديوهات محلية", subtitle: "قريباً", enabled: false) {}
