@@ -30,9 +30,9 @@
 1. أنشئ التطبيق في App Store Connect ببنديل آيدي `com.hasem.waslah`.
 2. من تبويب **Features ← In-App Purchases ← Subscriptions**: أنشئ **Subscription Group** واحدة (مثلاً "وصلة Pro").
 3. داخل المجموعة أنشئ منتجين بنفس هذين المعرّفين بالضبط (يجب أن يطابقا الشيفرة):
-   - `com.hasem.waslah.pro.monthly` — الخطة الشهرية
-   - `com.hasem.waslah.pro.yearly` — الخطة السنوية
-4. حدد السعر والمدة (شهر / سنة) والاسم المعروض بالعربي لكل خطة.
+   - `com.hasem.waslah.pro.monthly` — الخطة الشهرية — السعر المتفق عليه: **9.99 ريال/شهرياً**
+   - `com.hasem.waslah.pro.yearly` — الخطة السنوية — السعر المتفق عليه: **79.99 ريال/سنوياً** (خصم ~33% مقارنة بالشهري)
+4. اختر من قائمة شرائح أسعار آبل (Price Tiers) أقرب شريحة لهذين الرقمين بالريال السعودي، وحدد المدة (شهر/سنة) والاسم المعروض بالعربي لكل خطة.
 5. في **App Privacy** و **Subscription Information** اربط:
    - رابط سياسة الخصوصية: `https://hasem-alg.github.io/drbTV/privacy.html`
    - رابط شروط الاستخدام: `https://hasem-alg.github.io/drbTV/terms.html`
