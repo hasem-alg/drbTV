@@ -2,6 +2,8 @@ import SwiftUI
 
 @main
 struct DrbTVApp: App {
+    @AppStorage("drb.hasEnteredApp") private var hasEnteredApp = false
+
     init() {
         MirrorReceiver.shared.start()
         _ = SubscriptionManager.shared
@@ -9,10 +11,16 @@ struct DrbTVApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
-                .environment(\.layoutDirection, .rightToLeft)
-                .environment(\.locale, Locale(identifier: "ar"))
-                .preferredColorScheme(.dark)
+            Group {
+                if hasEnteredApp {
+                    RootView()
+                } else {
+                    WelcomeView()
+                }
+            }
+            .environment(\.layoutDirection, .rightToLeft)
+            .environment(\.locale, Locale(identifier: "ar"))
+            .preferredColorScheme(.dark)
         }
     }
 }
