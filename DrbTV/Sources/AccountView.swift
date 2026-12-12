@@ -3,6 +3,7 @@ import SwiftUI
 /// شاشة "حسابي" — تعرض حالة الاشتراك، وتحتوي بوابة مخفية لفتح القفل
 /// الدائم لحساب المالك (بالضغط عدة مرات على الشعار).
 struct AccountView: View {
+    @AppStorage("drb.hasEnteredApp") private var hasEnteredApp = false
     @ObservedObject private var sub = SubscriptionManager.shared
     @State private var tapCount = 0
     @State private var showUnlockSheet = false
@@ -59,6 +60,17 @@ struct AccountView: View {
                     }
                     .font(.footnote)
                     .foregroundStyle(.secondary)
+
+                    Button(role: .destructive) {
+                        hasEnteredApp = false
+                    } label: {
+                        Label("تسجيل الخروج", systemImage: "rectangle.portrait.and.arrow.right")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity)
+                            .padding()
+                            .background(Color.drbCard)
+                            .clipShape(RoundedRectangle(cornerRadius: 14))
+                    }
                 }
                 .padding(.horizontal)
 
@@ -66,7 +78,7 @@ struct AccountView: View {
             }
             .padding(.bottom, 24)
         }
-        .background(Color.black.ignoresSafeArea())
+        .background(DRBWelcomeBackground())
         .sheet(isPresented: $showPaywall) { PaywallView() }
         .alert("كود الفتح", isPresented: $showUnlockSheet) {
             OwnerUnlockAlertFields()
