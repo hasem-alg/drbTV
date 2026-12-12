@@ -78,6 +78,8 @@ struct AccountView: View {
             }
             .padding(.bottom, 24)
         }
+        .scrollContentBackground(.hidden)
+        .background(Color.clear)
         .sheet(isPresented: $showPaywall) { PaywallView() }
         .alert("كود الفتح", isPresented: $showUnlockSheet) {
             OwnerUnlockAlertFields()
