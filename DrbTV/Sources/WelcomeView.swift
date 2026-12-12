@@ -1,5 +1,30 @@
 import SwiftUI
 
+struct DRBWelcomeBackground: View {
+    var body: some View {
+        GeometryReader { geometry in
+            Image("WelcomeRoad")
+                .resizable()
+                .scaledToFill()
+                .frame(width: geometry.size.width, height: geometry.size.height)
+                .clipped()
+                .overlay {
+                    LinearGradient(
+                        stops: [
+                            .init(color: .black.opacity(0.08), location: 0),
+                            .init(color: .black.opacity(0.05), location: 0.48),
+                            .init(color: .black.opacity(0.48), location: 0.72),
+                            .init(color: .black.opacity(0.96), location: 1)
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                }
+        }
+        .ignoresSafeArea()
+    }
+}
+
 struct WelcomeView: View {
     @AppStorage("drb.hasEnteredApp") private var hasEnteredApp = false
     @State private var authMode: AuthMode?
@@ -8,24 +33,7 @@ struct WelcomeView: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack(alignment: .bottom) {
-                Image("WelcomeRoad")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: geometry.size.width, height: geometry.size.height)
-                    .clipped()
-                    .overlay {
-                        LinearGradient(
-                            stops: [
-                                .init(color: .black.opacity(0.08), location: 0),
-                                .init(color: .black.opacity(0.05), location: 0.48),
-                                .init(color: .black.opacity(0.48), location: 0.72),
-                                .init(color: .black.opacity(0.96), location: 1)
-                            ],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                    }
-                    .ignoresSafeArea()
+                DRBWelcomeBackground()
 
                 VStack(spacing: 0) {
                     HStack {
