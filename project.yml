@@ -30,12 +30,12 @@ targets:
         PRODUCT_NAME: DrbTV
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         TARGETED_DEVICE_FAMILY: "1"
-        # لاحقاً بعد اشتراك Apple Developer وموافقة CarPlay:
+        # لاحقاً بعد موافقة أبل على صلاحية CarPlay:
         # CODE_SIGN_ENTITLEMENTS: DrbTV/DrbTV-CarPlay.entitlements
     info:
       path: DrbTV/Info.plist
       properties:
-        CFBundleDisplayName: وصلة
+        CFBundleDisplayName: drb TV
         CFBundleDevelopmentRegion: ar
         LSRequiresIPhoneOS: true
         UILaunchScreen: {}
@@ -64,7 +64,7 @@ targets:
     info:
       path: DrbBroadcast/Info.plist
       properties:
-        CFBundleDisplayName: وصلة
+        CFBundleDisplayName: drb TV
         NSExtension:
           NSExtensionPointIdentifier: com.apple.broadcast-services-upload
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SampleHandler
