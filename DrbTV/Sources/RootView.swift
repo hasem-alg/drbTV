@@ -1,10 +1,10 @@
 import SwiftUI
 
 struct RootView: View {
+    @Binding var hasEnteredApp: Bool
+
     var body: some View {
-        ZStack {
-            DRBWelcomeBackground()
-            TabView {
+        TabView {
             StreamView()
                 .tabItem { Label("بث", systemImage: "tv.fill") }
             ComingSoonView(title: "الرحلات", icon: "car.fill")
@@ -13,11 +13,8 @@ struct RootView: View {
                 .tabItem { Label("الأدوات", systemImage: "square.grid.2x2.fill") }
             ComingSoonView(title: "الأصوات", icon: "speaker.wave.2.fill")
                 .tabItem { Label("الأصوات", systemImage: "speaker.wave.2.fill") }
-            AccountView()
+            AccountView(hasEnteredApp: $hasEnteredApp)
                 .tabItem { Label("حسابي", systemImage: "person.crop.circle.fill") }
-            }
-            .toolbarBackground(.hidden, for: .tabBar)
-            .background(.clear)
         }
         .tint(Color.drbAccent)
     }
@@ -50,9 +47,6 @@ struct StreamView: View {
                 .padding()
                 .animation(.easeInOut(duration: 0.25), value: receiver.isStreaming)
             }
-            .background(DRBWelcomeBackground())
-            .scrollContentBackground(.hidden)
-            .toolbarBackground(.hidden, for: .navigationBar)
             .navigationTitle("بث")
             .overlay(BroadcastPickerHost().frame(width: 1, height: 1), alignment: .topLeading)
             .sheet(isPresented: $showPaywall) { PaywallView() }
@@ -270,8 +264,6 @@ struct ComingSoonView: View {
                 Text("قريباً").font(.title2.bold())
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(DRBWelcomeBackground())
-            .toolbarBackground(.hidden, for: .navigationBar)
             .navigationTitle(title)
         }
     }
