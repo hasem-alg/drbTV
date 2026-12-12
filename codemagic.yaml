@@ -1,0 +1,34 @@
+workflows:
+  drb_tv_testflight:
+    name: drb TV TestFlight
+    max_build_duration: 120
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: sindar_appstore
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.hasem.waslah
+      vars:
+        BUNDLE_ID: com.hasem.waslah
+        APP_STORE_APPLE_ID: "6846426882"
+      xcode: latest
+    scripts:
+      - name: Install XcodeGen
+        script: brew install xcodegen
+      - name: Generate Xcode project
+        script: xcodegen generate
+      - name: Set build number
+        script: |
+          LATEST_BUILD_NUMBER=$(app-store-connect get-latest-app-store-build-number "$APP_STORE_APPLE_ID")
+          agvtool new-version -all $((LATEST_BUILD_NUMBER + 1))
+      - name: Apply App Store provisioning profiles
+        script: xcode-project use-profiles
+      - name: Build signed IPA
+        script: xcode-project build-ipa --project "$CM_BUILD_DIR/DrbTV.xcodeproj" --scheme DrbTV
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
