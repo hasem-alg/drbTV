@@ -62,7 +62,7 @@ struct AccountView: View {
                     .foregroundStyle(.secondary)
 
                     Button(role: .destructive) {
-                        hasEnteredApp = false
+                        signOut()
                     } label: {
                         Label("تسجيل الخروج", systemImage: "rectangle.portrait.and.arrow.right")
                             .font(.headline)
@@ -85,6 +85,13 @@ struct AccountView: View {
             OwnerUnlockAlertFields()
         } message: {
             Text("أدخل كود الفتح الخاص بالمالك")
+        }
+    }
+
+    private func signOut() {
+        UserDefaults.standard.set(false, forKey: "drb.hasEnteredApp")
+        withAnimation(.easeInOut(duration: 0.2)) {
+            hasEnteredApp = false
         }
     }
 }
