@@ -71,6 +71,9 @@ struct AccountView: View {
                             .background(Color.drbCard)
                             .clipShape(RoundedRectangle(cornerRadius: 14))
                     }
+                    .buttonStyle(.plain)
+                    .contentShape(Rectangle())
+                    .accessibilityIdentifier("signOutButton")
                 }
                 .padding(.horizontal)
 
