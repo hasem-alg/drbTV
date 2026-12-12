@@ -4,7 +4,9 @@ struct RootView: View {
     @Binding var hasEnteredApp: Bool
 
     var body: some View {
-        TabView {
+        ZStack {
+            DrbBackground()
+            TabView {
             StreamView()
                 .tabItem { Label("بث", systemImage: "tv.fill") }
             ComingSoonView(title: "الرحلات", icon: "car.fill")
@@ -15,8 +17,22 @@ struct RootView: View {
                 .tabItem { Label("الأصوات", systemImage: "speaker.wave.2.fill") }
             AccountView(hasEnteredApp: $hasEnteredApp)
                 .tabItem { Label("حسابي", systemImage: "person.crop.circle.fill") }
+            }
+            .background(Color.clear)
+            .tint(Color.drbAccent)
         }
-        .tint(Color.drbAccent)
+    }
+}
+
+struct DrbBackground: View {
+    var body: some View {
+        Image("Background")
+            .resizable()
+            .scaledToFill()
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .clipped()
+            .overlay(Color.black.opacity(0.16))
+            .ignoresSafeArea()
     }
 }
 
@@ -47,7 +63,10 @@ struct StreamView: View {
                 .padding()
                 .animation(.easeInOut(duration: 0.25), value: receiver.isStreaming)
             }
+            .scrollContentBackground(.hidden)
+            .background(Color.clear)
             .navigationTitle("بث")
+            .toolbarBackground(.hidden, for: .navigationBar)
             .overlay(BroadcastPickerHost().frame(width: 1, height: 1), alignment: .topLeading)
             .sheet(isPresented: $showPaywall) { PaywallView() }
         }
@@ -264,7 +283,9 @@ struct ComingSoonView: View {
                 Text("قريباً").font(.title2.bold())
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color.clear)
             .navigationTitle(title)
+            .toolbarBackground(.hidden, for: .navigationBar)
         }
     }
 }
