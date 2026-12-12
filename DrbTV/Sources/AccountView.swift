@@ -14,7 +14,7 @@ struct AccountView: View {
                 VStack(spacing: 10) {
                     Image(systemName: "person.crop.circle.fill")
                         .font(.system(size: 56))
-                        .foregroundStyle(Color.drbBlue)
+                        .foregroundStyle(Color.drbAccent)
                         .onTapGesture {
                             tapCount += 1
                             if tapCount >= 7 {
@@ -50,7 +50,7 @@ struct AccountView: View {
                                 .frame(maxWidth: .infinity)
                                 .padding()
                         }
-                        .background(Color.drbBlue)
+                        .background(Color.drbAccent)
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                     }
 

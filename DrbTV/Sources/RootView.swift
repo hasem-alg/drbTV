@@ -14,13 +14,13 @@ struct RootView: View {
             AccountView()
                 .tabItem { Label("حسابي", systemImage: "person.crop.circle.fill") }
         }
-        .tint(Color.drbBlue)
+        .tint(Color.drbAccent)
     }
 }
 
 extension Color {
-    static let drbBlue = Color(red: 0.23, green: 0.51, blue: 0.96)
-    static let drbCard = Color(white: 0.11)
+    static let drbAccent = Color(red: 0.35, green: 0.22, blue: 0.96)
+    static let drbCard = Color(red: 0.12, green: 0.10, blue: 0.16)
 }
 
 // MARK: - شاشة البث
@@ -135,7 +135,7 @@ struct StreamView: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            .tint(Color.drbBlue)
+            .tint(Color.drbAccent)
         }
         .padding()
         .background(Color.drbCard)
@@ -187,7 +187,7 @@ struct StreamView: View {
         VStack(spacing: 8) {
             Image(systemName: carPlay.isConnected ? "checkmark.circle.fill" : "car.side")
                 .font(.system(size: 40))
-                .foregroundStyle(carPlay.isConnected ? Color.green : Color.drbBlue)
+                .foregroundStyle(carPlay.isConnected ? Color.green : Color.drbAccent)
             Text(carPlay.isConnected ? "CarPlay متصل" : "CarPlay غير متصل")
                 .font(.title3.bold())
             Text(carPlay.isConnected
@@ -233,9 +233,9 @@ struct OptionRow: View {
             HStack(spacing: 14) {
                 Image(systemName: icon)
                     .font(.title2)
-                    .foregroundStyle(Color.drbBlue)
+                    .foregroundStyle(Color.drbAccent)
                     .frame(width: 56, height: 56)
-                    .background(Color.drbBlue.opacity(0.15))
+                    .background(Color.drbAccent.opacity(0.15))
                     .clipShape(RoundedRectangle(cornerRadius: 16))
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title).font(.headline).foregroundStyle(.white)
@@ -259,7 +259,7 @@ struct ComingSoonView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 12) {
-                Image(systemName: icon).font(.system(size: 48)).foregroundStyle(Color.drbBlue)
+                Image(systemName: icon).font(.system(size: 48)).foregroundStyle(Color.drbAccent)
                 Text("قريباً").font(.title2.bold())
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)

@@ -86,7 +86,7 @@ struct PaywallView: View {
         VStack(spacing: 8) {
             Image(systemName: "car.top.radiowaves.rear.right")
                 .font(.system(size: 44))
-                .foregroundStyle(Color.drbBlue)
+                .foregroundStyle(Color.drbAccent)
             Text("انعكاس شاشة بلا حدود")
                 .font(.title3.bold())
                 .foregroundStyle(.white)
@@ -118,19 +118,19 @@ struct PaywallView: View {
                     Text("الأوفر")
                         .font(.caption2.bold())
                         .padding(.horizontal, 8).padding(.vertical, 4)
-                        .background(Color.drbBlue.opacity(0.25))
-                        .foregroundStyle(Color.drbBlue)
+                        .background(Color.drbAccent.opacity(0.25))
+                        .foregroundStyle(Color.drbAccent)
                         .clipShape(Capsule())
                 }
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(isSelected ? Color.drbBlue : .secondary)
+                    .foregroundStyle(isSelected ? Color.drbAccent : .secondary)
             }
             .padding()
             .background(Color.drbCard)
             .clipShape(RoundedRectangle(cornerRadius: 16))
             .overlay(
                 RoundedRectangle(cornerRadius: 16)
-                    .stroke(isSelected ? Color.drbBlue : .clear, lineWidth: 2)
+                    .stroke(isSelected ? Color.drbAccent : .clear, lineWidth: 2)
             )
         }
         .buttonStyle(.plain)
@@ -154,7 +154,7 @@ struct PaywallView: View {
                     .padding()
             }
         }
-        .background(Color.drbBlue)
+        .background(Color.drbAccent)
         .clipShape(RoundedRectangle(cornerRadius: 14))
         .disabled(selected == nil || sub.isLoading)
     }
