@@ -13,7 +13,7 @@ struct DrbTVApp: App {
         WindowGroup {
             Group {
                 if hasEnteredApp {
-                    RootView()
+                    RootView(hasEnteredApp: $hasEnteredApp)
                 } else {
                     WelcomeView()
                 }
