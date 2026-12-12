@@ -26,7 +26,7 @@ struct DRBWelcomeBackground: View {
 }
 
 struct WelcomeView: View {
-    @AppStorage("drb.hasEnteredApp") private var hasEnteredApp = false
+    @Binding var hasEnteredApp: Bool
     @State private var authMode: AuthMode?
     @State private var showNotConnected = false
 
