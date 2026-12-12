@@ -15,7 +15,7 @@ struct DrbTVApp: App {
                 if hasEnteredApp {
                     RootView(hasEnteredApp: $hasEnteredApp)
                 } else {
-                    WelcomeView()
+                    WelcomeView(hasEnteredApp: $hasEnteredApp)
                 }
             }
             .environment(\.layoutDirection, .rightToLeft)
