@@ -2,6 +2,7 @@ import SwiftUI
 
 struct RootView: View {
     @Binding var hasEnteredApp: Bool
+    @AppStorage("drb.language") private var language = "ar"
 
     var body: some View {
         ZStack {
@@ -20,6 +21,14 @@ struct RootView: View {
             }
             .background(Color.clear)
             .tint(Color.drbAccent)
+            .overlay(alignment: .topLeading) {
+                Button(language == "ar" ? "English" : "العربية") { language = language == "ar" ? "en" : "ar" }
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Color.drbAccent)
+                    .padding(.horizontal, 10).padding(.vertical, 6)
+                    .background(.white.opacity(0.9)).clipShape(Capsule())
+                    .padding(.leading, 14).padding(.top, 8)
+            }
         }
     }
 }
