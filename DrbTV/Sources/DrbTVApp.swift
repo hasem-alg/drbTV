@@ -20,13 +20,14 @@ struct DrbTVApp: App {
             }
             .environment(\.layoutDirection, .rightToLeft)
             .environment(\.locale, Locale(identifier: "ar"))
-            .preferredColorScheme(.dark)
+            .preferredColorScheme(.light)
         }
     }
 }
 
-/// حالة اتصال CarPlay (تتحدث من CarPlaySceneDelegate).
+/// ��� ����� CarPlay (����� �� CarPlaySceneDelegate).
 final class CarPlayState: ObservableObject {
     static let shared = CarPlayState()
     @Published var isConnected = false
 }
+
