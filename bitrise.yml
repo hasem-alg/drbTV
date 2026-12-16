@@ -1,0 +1,36 @@
+format_version: '13'
+project_type: ios
+
+workflows:
+  testflight:
+    title: drb TV TestFlight
+    description: Build and distribute drb TV to TestFlight.
+    envs:
+      - opts:
+          bundle_id: com.hasem.waslah
+    steps:
+      - git-clone@8: {}
+      - script@1:
+          title: Install XcodeGen
+          inputs:
+            - content: |-
+                #!/usr/bin/env bash
+                set -ex
+                brew install xcodegen
+      - script@1:
+          title: Generate Xcode project
+          inputs:
+            - content: |-
+                #!/usr/bin/env bash
+                set -ex
+                xcodegen generate
+      - certificate-and-profile-installer@1: {}
+      - xcode-archive@5:
+          inputs:
+            - project_path: DrbTV.xcodeproj
+            - scheme: DrbTV
+            - distribution_method: app-store
+            - automatic_code_signing: api-key
+            - export_method: app-store
+      - deploy-to-itunesconnect-application-loader@1: {}
+
