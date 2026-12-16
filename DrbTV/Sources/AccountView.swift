@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// شاشة "حسابي" — تعرض حالة الاشتراك، وتحتوي بوابة مخفية لفتح القفل
-/// الدائم لحساب المالك (بالضغط عدة مرات على الشعار).
+/// ���� "�����" ? ��� ��� �韬����? ������ �ퟠ� ��� �墥 �����
+/// �駟�� 饫�� ����� (������ 㧡 ꩟� ��� ��㟩).
 struct AccountView: View {
     @Binding var hasEnteredApp: Bool
     @ObservedObject private var sub = SubscriptionManager.shared
@@ -23,9 +23,9 @@ struct AccountView: View {
                                 showUnlockSheet = true
                             }
                         }
-                    Text("حسابي")
+                    Text("�����")
                         .font(.title3.bold())
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Color.drbText)
                 }
                 .padding(.top, 16)
 
@@ -34,7 +34,7 @@ struct AccountView: View {
                         Image(systemName: sub.isPro ? "checkmark.seal.fill" : "exclamationmark.triangle.fill")
                             .foregroundStyle(sub.isPro ? .green : .orange)
                         Text(sub.subscriptionStatusText)
-                            .foregroundStyle(.white)
+                            .foregroundStyle(Color.drbText)
                         Spacer()
                     }
                     .padding()
@@ -45,9 +45,9 @@ struct AccountView: View {
                         Button {
                             showPaywall = true
                         } label: {
-                            Text("عرض خطط الاشتراك")
+                            Text("�� ��� �韬����")
                                 .font(.headline)
-                                .foregroundStyle(.white)
+                                .foregroundStyle(Color.white)
                                 .frame(maxWidth: .infinity)
                                 .padding()
                         }
@@ -55,7 +55,7 @@ struct AccountView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                     }
 
-                    Button("استعادة المشتريات") {
+                    Button("���㟧� ��ꬢ�") {
                         Task { await sub.restorePurchases() }
                     }
                     .font(.footnote)
@@ -64,7 +64,7 @@ struct AccountView: View {
                     Button(role: .destructive) {
                         signOut()
                     } label: {
-                        Label("تسجيل الخروج", systemImage: "rectangle.portrait.and.arrow.right")
+                        Label("����� �馩��", systemImage: "rectangle.portrait.and.arrow.right")
                             .font(.headline)
                             .frame(maxWidth: .infinity)
                             .padding()
@@ -72,6 +72,7 @@ struct AccountView: View {
                             .clipShape(RoundedRectangle(cornerRadius: 14))
                     }
                     .buttonStyle(.plain)
+                    .foregroundStyle(Color.red)
                     .contentShape(Rectangle())
                     .accessibilityIdentifier("signOutButton")
                 }
@@ -84,10 +85,10 @@ struct AccountView: View {
         .scrollContentBackground(.hidden)
         .background(Color.clear)
         .sheet(isPresented: $showPaywall) { PaywallView() }
-        .alert("كود الفتح", isPresented: $showUnlockSheet) {
+        .alert("��� ��墥", isPresented: $showUnlockSheet) {
             OwnerUnlockAlertFields()
         } message: {
-            Text("أدخل كود الفتح الخاص بالمالك")
+            Text("���� ��� ��墥 �馟� ������")
         }
     }
 
@@ -99,18 +100,19 @@ struct AccountView: View {
     }
 }
 
-/// حقل إدخال الكود داخل alert (SwiftUI لا يدعم TextField مباشرة إلا هكذا).
+/// ��� ����� ����� ���� alert (SwiftUI � ��� TextField ꠟ��� �� �訟).
 private struct OwnerUnlockAlertFields: View {
     @State private var code = ""
     @ObservedObject private var sub = SubscriptionManager.shared
 
     var body: some View {
-        TextField("الكود السري", text: $code)
+        TextField("����� �髩�", text: $code)
             .textInputAutocapitalization(.characters)
-        Button("فتح") {
+        Button("墥") {
             _ = sub.unlockForOwner(code: code)
             code = ""
         }
-        Button("إلغاء", role: .cancel) { }
+        Button("��䟘", role: .cancel) { }
     }
 }
+
