@@ -1,7 +1,7 @@
 import SwiftUI
 import StoreKit
 
-/// شاشة الاشتراك — تعرض الخطة الشهرية والسنوية، وتتيح استعادة المشتريات.
+/// ���� �韬���� ? ��� ��� ���� �����? ���� ���㟧� ��ꬢ�.
 struct PaywallView: View {
     @ObservedObject private var sub = SubscriptionManager.shared
     @Environment(\.dismiss) private var dismiss
@@ -15,20 +15,20 @@ struct PaywallView: View {
 
                     if sub.products.isEmpty {
                         if sub.isLoading {
-                            ProgressView().tint(.white).padding(.top, 40)
+                                ProgressView().tint(Color.drbAccent).padding(.top, 40)
                         } else {
                             VStack(spacing: 10) {
                                 Image(systemName: "hourglass")
                                     .font(.largeTitle)
                                     .foregroundStyle(.secondary)
-                                Text("خطط الاشتراك غير متاحة بعد")
+                                Text("��� �韬���� �� ꢟ�� ��")
                                     .font(.headline)
-                                    .foregroundStyle(.white)
-                                Text("هذه الميزة قيد التفعيل من متجر آبل، أعد المحاولة لاحقاً.")
+                                    .foregroundStyle(Color.drbText)
+                                Text("�� ���瑱 �� ������ �� ꢤ� ���? �� ��꥟�� 韥��.")
                                     .font(.footnote)
                                     .foregroundStyle(.secondary)
                                     .multilineTextAlignment(.center)
-                                Button("إعادة المحاولة") {
+                                Button("�㟧� ��꥟��") {
                                     Task { await sub.loadProducts() }
                                 }
                                 .font(.footnote.bold())
@@ -53,14 +53,14 @@ struct PaywallView: View {
 
                     purchaseButton
 
-                    Button("استعادة المشتريات") {
+                    Button("���㟧� ��ꬢ�") {
                         Task { await sub.restorePurchases() }
                     }
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .padding(.top, 4)
 
-                    Text("يتجدد الاشتراك تلقائياً ما لم تُلغِه قبل نهاية الفترة الحالية من إعدادات حساب Apple الخاص بك.")
+                    Text("�� �韬���� ��矞�� � �� ������ �� ��� ��墩� �饟�� �� �㧟��� ���� Apple �馟� ��.")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
@@ -68,12 +68,12 @@ struct PaywallView: View {
                 }
                 .padding()
             }
-            .background(Color.black.ignoresSafeArea())
-            .navigationTitle("وصلة Pro")
+            .background(Color.white.ignoresSafeArea())
+            .navigationTitle("��� Pro")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("إغلاق") { dismiss() }
+                    Button("����") { dismiss() }
                 }
             }
             .onAppear {
@@ -87,10 +87,10 @@ struct PaywallView: View {
             Image(systemName: "car.top.radiowaves.rear.right")
                 .font(.system(size: 44))
                 .foregroundStyle(Color.drbAccent)
-            Text("انعكاس شاشة بلا حدود")
+            Text("���蟫 ���� �� ����")
                 .font(.title3.bold())
-                .foregroundStyle(.white)
-            Text("اشترك للاستمتاع بانعكاس الشاشة على شاشة سيارتك بأفضل جودة")
+                .foregroundStyle(Color.drbText)
+            Text("����� �韫�ꢟ� ����蟫 �鬟�� ��� ���� ��� ����� ����")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -106,16 +106,16 @@ struct PaywallView: View {
         } label: {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(isYearly ? "الخطة السنوية" : "الخطة الشهرية")
+                    Text(isYearly ? "��� �����" : "��� ����")
                         .font(.headline)
-                        .foregroundStyle(.white)
-                    Text(product.displayPrice + (isYearly ? " / سنوياً" : " / شهرياً"))
+                        .foregroundStyle(Color.drbText)
+                    Text(product.displayPrice + (isYearly ? " / �����" : " / ����"))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
                 if isYearly {
-                    Text("الأوفر")
+                    Text("����")
                         .font(.caption2.bold())
                         .padding(.horizontal, 8).padding(.vertical, 4)
                         .background(Color.drbAccent.opacity(0.25))
@@ -145,9 +145,9 @@ struct PaywallView: View {
             }
         } label: {
             if sub.isLoading {
-                ProgressView().tint(.white).frame(maxWidth: .infinity).padding()
+                ProgressView().tint(Color.white).frame(maxWidth: .infinity).padding()
             } else {
-                Text("اشترك الآن")
+                Text("����� ���")
                     .font(.headline)
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
@@ -163,3 +163,4 @@ struct PaywallView: View {
 #Preview {
     PaywallView()
 }
+
