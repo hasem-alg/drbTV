@@ -3,7 +3,7 @@ import SwiftUI
 struct DRBWelcomeBackground: View {
     var body: some View {
         GeometryReader { geometry in
-            Image("WelcomeRoad")
+            Image("Background")
                 .resizable()
                 .scaledToFill()
                 .frame(width: geometry.size.width, height: geometry.size.height)
@@ -11,10 +11,10 @@ struct DRBWelcomeBackground: View {
                 .overlay {
                     LinearGradient(
                         stops: [
-                            .init(color: .black.opacity(0.08), location: 0),
-                            .init(color: .black.opacity(0.05), location: 0.48),
-                            .init(color: .black.opacity(0.48), location: 0.72),
-                            .init(color: .black.opacity(0.96), location: 1)
+                            .init(color: .black.opacity(0.04), location: 0),
+                            .init(color: .black.opacity(0.06), location: 0.48),
+                            .init(color: .black.opacity(0.38), location: 0.72),
+                            .init(color: .black.opacity(0.78), location: 1)
                         ],
                         startPoint: .top,
                         endPoint: .bottom
@@ -43,24 +43,24 @@ struct WelcomeView: View {
                             .font(.system(size: 30, weight: .light, design: .rounded))
                         Spacer()
                     }
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color.white)
                     .padding(.horizontal, 28)
                     .padding(.top, 18)
 
                     Spacer()
 
                     VStack(spacing: 18) {
-                        Text("شاهد بطريقتك")
+                        Text("��� �����")
                             .font(.system(size: 30, weight: .bold, design: .rounded))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(Color.white)
                             .multilineTextAlignment(.center)
 
                         Button {
                             authMode = .signUp
                         } label: {
-                            Text("إنشاء حساب")
+                            Text("�묟� ����")
                                 .font(.headline)
-                                .foregroundStyle(.white)
+                                .foregroundStyle(Color.white)
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 54)
                                 .background(Color(red: 0.35, green: 0.22, blue: 0.96))
@@ -70,20 +70,21 @@ struct WelcomeView: View {
                         Button {
                             authMode = .login
                         } label: {
-                            Text("تسجيل الدخول")
+                            Text("����� �駦��")
                                 .font(.headline)
-                                .foregroundStyle(.black)
+                                .foregroundStyle(Color.white)
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 54)
-                                .background(.white)
+                                .background(Color.black.opacity(0.28))
                                 .clipShape(RoundedRectangle(cornerRadius: 13))
                         }
+                        .overlay(RoundedRectangle(cornerRadius: 13).stroke(Color.white.opacity(0.85), lineWidth: 1))
 
-                        Button("متابعة كضيف") {
+                        Button("ꢟ�� ����") {
                             hasEnteredApp = true
                         }
                         .font(.subheadline.weight(.medium))
-                        .foregroundStyle(.white.opacity(0.82))
+                        .foregroundStyle(Color.white.opacity(0.95))
                         .padding(.top, 2)
                     }
                     .padding(.horizontal, 28)
@@ -93,7 +94,7 @@ struct WelcomeView: View {
             .frame(width: geometry.size.width, height: geometry.size.height)
             .background(.black)
         }
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(.light)
         .sheet(item: $authMode) { mode in
             AuthFormView(mode: mode) {
                 showNotConnected = true
@@ -101,10 +102,10 @@ struct WelcomeView: View {
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
         }
-        .alert("تسجيل الدخول غير مفعّل بعد", isPresented: $showNotConnected) {
-            Button("حسنًا", role: .cancel) { }
+        .alert("����� �駦�� �� ���� ��", isPresented: $showNotConnected) {
+            Button("����", role: .cancel) { }
         } message: {
-            Text("واجهة الحساب جاهزة. يلزم ربط خدمة حسابات قبل تفعيل إنشاء الحساب وتسجيل الدخول.")
+            Text("ퟤ� �饫�� ��쪡. ��� ��� ��� ������ �� ����� �묟� �饫�� ������ �駦��.")
         }
     }
 }
@@ -114,7 +115,7 @@ private enum AuthMode: String, Identifiable {
     case login
 
     var id: String { rawValue }
-    var title: String { self == .signUp ? "إنشاء حساب" : "تسجيل الدخول" }
+    var title: String { self == .signUp ? "�묟� ����" : "����� �駦��" }
 }
 
 private struct AuthFormView: View {
@@ -135,19 +136,19 @@ private struct AuthFormView: View {
             Form {
                 Section {
                     if mode == .signUp {
-                        TextField("الاسم", text: $name)
+                        TextField("�韫�", text: $name)
                             .textContentType(.name)
                             .textInputAutocapitalization(.words)
                     }
-                    TextField("البريد الإلكتروني", text: $email)
+                    TextField("�頩� ���袩���", text: $email)
                         .textContentType(.emailAddress)
                         .keyboardType(.emailAddress)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                    SecureField("كلمة المرور", text: $password)
+                    SecureField("��� �����", text: $password)
                         .textContentType(mode == .login ? .password : .newPassword)
                 } footer: {
-                    Text("واجهة تجريبية. تسجيل الحسابات يحتاج ربط خدمة آمنة.")
+                    Text("ퟤ� �����. ����� �饫���� 異�� ��� ��� ���.")
                 }
 
                 Section {
@@ -160,9 +161,10 @@ private struct AuthFormView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("إغلاق") { dismiss() }
+                    Button("����") { dismiss() }
                 }
             }
         }
     }
 }
+
