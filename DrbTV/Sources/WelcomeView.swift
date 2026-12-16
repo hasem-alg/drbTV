@@ -11,10 +11,10 @@ struct DRBWelcomeBackground: View {
                 .overlay {
                     LinearGradient(
                         stops: [
-                            .init(color: .black.opacity(0.02), location: 0),
-                            .init(color: .black.opacity(0.04), location: 0.52),
-                            .init(color: .black.opacity(0.34), location: 0.74),
-                            .init(color: .black.opacity(0.76), location: 1)
+                            .init(color: .black.opacity(0.00), location: 0.48),
+                            .init(color: .black.opacity(0.05), location: 0.68),
+                            .init(color: .black.opacity(0.34), location: 0.82),
+                            .init(color: .black.opacity(0.88), location: 1.0)
                         ],
                         startPoint: .top,
                         endPoint: .bottom
@@ -38,60 +38,77 @@ struct WelcomeView: View {
                 DRBWelcomeBackground()
 
                 VStack(spacing: 0) {
-                    Button(isArabic ? "English" : "العربية") {
-                        language = isArabic ? "en" : "ar"
+                    HStack {
+                        Button(isArabic ? "English" : "العربية") {
+                            language = isArabic ? "en" : "ar"
+                        }
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.white.opacity(0.92))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(.black.opacity(0.16))
+                        .clipShape(Capsule())
+                        .accessibilityLabel(isArabic ? "Switch to English" : "التبديل إلى العربية")
+
+                        Spacer()
                     }
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    .background(.black.opacity(0.28))
-                    .clipShape(Capsule())
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                    .padding(.horizontal, 28)
-                    .padding(.top, 18)
+                    .environment(\.layoutDirection, .leftToRight)
+                    .padding(.horizontal, 22)
+                    .padding(.top, 10)
 
-                    Spacer()
+                    Spacer(minLength: 24)
 
-                    VStack(spacing: 18) {
+                    VStack(spacing: 0) {
                         Text(isArabic ? "اعرض شاشة جوالك على شاشة سيارتك" : "Mirror your phone screen on your car display")
-                            .font(.system(size: 28, weight: .bold, design: .rounded))
+                            .font(.system(size: 25, weight: .bold, design: .rounded))
                             .foregroundStyle(.white)
                             .multilineTextAlignment(.center)
-                            .minimumScaleFactor(0.8)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.68)
+                            .padding(.bottom, 24)
 
                         Button { authMode = .signUp } label: {
                             Text(isArabic ? "إنشاء حساب" : "Create account")
-                                .font(.headline)
+                                .font(.system(size: 20, weight: .semibold, design: .rounded))
                                 .foregroundStyle(.white)
                                 .frame(maxWidth: .infinity)
-                                .frame(height: 54)
-                                .background(Color(red: 0.35, green: 0.22, blue: 0.96))
-                                .clipShape(RoundedRectangle(cornerRadius: 13))
+                                .frame(height: 58)
+                                .background(
+                                    LinearGradient(
+                                        colors: [
+                                            Color(red: 0.43, green: 0.10, blue: 0.96),
+                                            Color(red: 0.34, green: 0.16, blue: 0.98)
+                                        ],
+                                        startPoint: .leading,
+                                        endPoint: .trailing
+                                    )
+                                )
+                                .clipShape(Capsule())
                         }
+                        .padding(.bottom, 14)
 
                         Button { authMode = .login } label: {
                             Text(isArabic ? "تسجيل الدخول" : "Log in")
-                                .font(.headline)
+                                .font(.system(size: 20, weight: .medium, design: .rounded))
                                 .foregroundStyle(.white)
                                 .frame(maxWidth: .infinity)
-                                .frame(height: 54)
-                                .background(Color.black.opacity(0.28))
-                                .clipShape(RoundedRectangle(cornerRadius: 13))
+                                .frame(height: 52)
+                                .background(Color.black.opacity(0.24))
+                                .clipShape(Capsule())
                         }
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 13)
-                                .stroke(.white.opacity(0.85), lineWidth: 1)
-                        )
+                        .overlay(Capsule().stroke(.white.opacity(0.88), lineWidth: 1.2))
+                        .padding(.bottom, 14)
 
                         Button(isArabic ? "متابعة كضيف" : "Continue as guest") {
                             hasEnteredApp = true
                         }
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(.white.opacity(0.95))
+                        .font(.system(size: 19, weight: .medium, design: .rounded))
+                        .foregroundStyle(.white.opacity(0.96))
+                        .frame(height: 38)
                     }
-                    .padding(.horizontal, 28)
-                    .padding(.bottom, max(geometry.safeAreaInsets.bottom, 20) + 18)
+                    .padding(.horizontal, 36)
+                    .padding(.bottom, max(geometry.safeAreaInsets.bottom, 18) + 14)
+                    .offset(y: geometry.size.height * 0.025)
                 }
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
