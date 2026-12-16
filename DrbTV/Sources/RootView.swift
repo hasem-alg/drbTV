@@ -9,25 +9,30 @@ struct RootView: View {
             DrbBackground()
             TabView {
             StreamView()
-                .tabItem { Label("��", systemImage: "tv.fill") }
-            ComingSoonView(title: "�驥韢", icon: "car.fill")
-                .tabItem { Label("�驥韢", systemImage: "car.fill") }
-            ComingSoonView(title: "�隧ퟢ", icon: "square.grid.2x2.fill")
-                .tabItem { Label("�隧ퟢ", systemImage: "square.grid.2x2.fill") }
-            ComingSoonView(title: "�隭ퟢ", icon: "speaker.wave.2.fill")
-                .tabItem { Label("�隭ퟢ", systemImage: "speaker.wave.2.fill") }
+                .tabItem { Label("??", systemImage: "tv.fill") }
+            ComingSoonView(title: "???", icon: "car.fill")
+                .tabItem { Label("???", systemImage: "car.fill") }
+            ComingSoonView(title: "???", icon: "square.grid.2x2.fill")
+                .tabItem { Label("???", systemImage: "square.grid.2x2.fill") }
+            ComingSoonView(title: "???", icon: "speaker.wave.2.fill")
+                .tabItem { Label("???", systemImage: "speaker.wave.2.fill") }
             AccountView(hasEnteredApp: $hasEnteredApp)
-                .tabItem { Label("�����", systemImage: "person.crop.circle.fill") }
+                .tabItem { Label("?????", systemImage: "person.crop.circle.fill") }
             }
             .background(Color.clear)
             .tint(Color.drbAccent)
             .overlay(alignment: .topLeading) {
-                Button(language == "ar" ? "English" : "العربية") { language = language == "ar" ? "en" : "ar" }
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Color.drbAccent)
-                    .padding(.horizontal, 10).padding(.vertical, 6)
-                    .background(.white.opacity(0.9)).clipShape(Capsule())
-                    .padding(.leading, 14).padding(.top, 8)
+                Button(language == "ar" ? "English" : "��㩠�") {
+                    language = language == "ar" ? "en" : "ar"
+                }
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(Color.drbAccent)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(.white.opacity(0.9))
+                .clipShape(Capsule())
+                .padding(.leading, 14)
+                .padding(.top, 8)
             }
         }
     }
@@ -53,7 +58,7 @@ extension Color {
     static let drbSecondaryText = Color.black.opacity(0.58)
 }
 
-// MARK: - ���� �頣
+// MARK: - ???? ??
 
 struct StreamView: View {
     @ObservedObject private var receiver = MirrorReceiver.shared
@@ -77,7 +82,7 @@ struct StreamView: View {
             }
             .scrollContentBackground(.hidden)
             .background(Color.clear)
-            .navigationTitle("��")
+            .navigationTitle("??")
             .toolbarBackground(.hidden, for: .navigationBar)
             .overlay(BroadcastPickerHost().frame(width: 1, height: 1), alignment: .topLeading)
             .sheet(isPresented: $showPaywall) { PaywallView() }
@@ -87,8 +92,8 @@ struct StreamView: View {
     private var optionsCard: some View {
         VStack(spacing: 0) {
             OptionRow(icon: "rectangle.on.rectangle",
-                      title: "���蟫 iPhone",
-                      subtitle: receiver.isStreaming ? "�䑟� ���" : (sub.isPro ? "���� ����� ꠟ���" : "��� ������ ��� Pro"),
+                      title: "???? iPhone",
+                      subtitle: receiver.isStreaming ? "??? ???" : (sub.isPro ? "???? ????? ????" : "??? ?????? ??? Pro"),
                       highlight: receiver.isStreaming) {
                 if sub.isPro {
                     BroadcastPicker.shared.present()
@@ -97,32 +102,32 @@ struct StreamView: View {
                 }
             }
             Divider().background(Color.black.opacity(0.08)).padding(.horizontal)
-            OptionRow(icon: "folder", title: "����쟢 ���", subtitle: "��", enabled: false) {}
+            OptionRow(icon: "folder", title: "????? ???", subtitle: "???", enabled: false) {}
             Divider().background(Color.black.opacity(0.08)).padding(.horizontal)
-            OptionRow(icon: "globe", title: "��ꢭ�", subtitle: "��", enabled: false) {}
+            OptionRow(icon: "globe", title: "????", subtitle: "???", enabled: false) {}
         }
         .background(Color.drbCard)
         .clipShape(RoundedRectangle(cornerRadius: 24))
         .overlay(RoundedRectangle(cornerRadius: 24).stroke(Color.black.opacity(0.08), lineWidth: 1))
     }
 
-    // ��� �頣 ��ꠟ��: �靥��� + �� �����
+    // ??? ?? ?????: ?????? + ?? ?????
     private var liveCard: some View {
         VStack(spacing: 14) {
             HStack(spacing: 8) {
                 Circle().fill(Color.red).frame(width: 10, height: 10)
-                Text("����蟫 �䑟�").font(.headline)
+                Text("????? ???").font(.headline)
                 Spacer()
             }
             HStack(spacing: 10) {
-                StatTile(value: "\(receiver.fps)", label: "�៩/�")
-                StatTile(value: "\(receiver.kbPerSecond)", label: "�������/�")
-                StatTile(value: resolutionText, label: "���")
+                StatTile(value: "\(receiver.fps)", label: "??/?")
+                StatTile(value: "\(receiver.kbPerSecond)", label: "???????/?")
+                StatTile(value: resolutionText, label: "???")
             }
             Button(role: .destructive) {
                 receiver.stopBroadcast()
             } label: {
-                Label("���� ����蟫", systemImage: "stop.fill")
+                Label("???? ?????", systemImage: "stop.fill")
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 14)
@@ -130,7 +135,7 @@ struct StreamView: View {
                     .foregroundStyle(Color.red)
                     .clipShape(RoundedRectangle(cornerRadius: 16))
             }
-            Text("���� ��� �� ���� �鬟�� �����? 쨟 ����.")
+            Text("???? ??? ?? ???? ???? ?????? ? ????.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -147,11 +152,11 @@ struct StreamView: View {
         return "\(Int(s.width))?\(Int(s.height))"
     }
 
-    // ��� �����
+    // ???? ?????
     private var qualityCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("���� ����蟫").font(.headline)
-            Picker("�����", selection: $receiver.quality) {
+            Text("???? ?????").font(.headline)
+            Picker("?????", selection: $receiver.quality) {
                 ForEach(MirrorQuality.allCases) { q in
                     Text(q.title).tag(q)
                 }
@@ -163,8 +168,8 @@ struct StreamView: View {
             Divider().background(Color.black.opacity(0.08))
             Toggle(isOn: $showPreview) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("��쟩 ������ �� ����")
-                    Text("����� ���� ��៩�")
+                    Text("??? ?????? ?? ????")
+                    Text("????? ???? ????")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -182,13 +187,13 @@ struct StreamView: View {
         if showPreview {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Text("���� ����蟫").font(.headline)
+                    Text("???? ?????").font(.headline)
                     Spacer()
                     HStack(spacing: 6) {
                         Circle()
                             .fill(receiver.isStreaming ? Color.green : Color.gray)
                             .frame(width: 8, height: 8)
-                        Text(receiver.isStreaming ? "�䑟�" : "����")
+                        Text(receiver.isStreaming ? "???" : "????")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -207,7 +212,7 @@ struct StreamView: View {
                             Image(systemName: "rectangle.dashed")
                                 .font(.largeTitle)
                                 .foregroundStyle(.secondary)
-                            Text("���� ����蟫 iPhone� �� ���� ��꬟�衯")
+                            Text("???? ????? iPhone? ?? ???? ?????")
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
                         }
@@ -223,11 +228,11 @@ struct StreamView: View {
             Image(systemName: carPlay.isConnected ? "checkmark.circle.fill" : "car.side")
                 .font(.system(size: 40))
                 .foregroundStyle(carPlay.isConnected ? Color.green : Color.drbAccent)
-            Text(carPlay.isConnected ? "CarPlay ꢭ�" : "CarPlay �� ꢭ�")
+            Text(carPlay.isConnected ? "CarPlay ??" : "CarPlay ?? ??")
                 .font(.title3.bold())
             Text(carPlay.isConnected
-                 ? "����蟫 ��� ���� ��� ���� ���."
-                 : "���� ���� ��꬟짡 ��� �����. ������ ����� ��� ����.")
+                 ? "????? ??? ???? ??? ???? ????."
+                 : "???? ????? ???? ??? ?????. ?????? ????? ??? ????.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -295,7 +300,7 @@ struct ComingSoonView: View {
         NavigationStack {
             VStack(spacing: 12) {
                 Image(systemName: icon).font(.system(size: 48)).foregroundStyle(Color.drbAccent)
-                Text("��").font(.title2.bold())
+                Text("???").font(.title2.bold())
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.clear)
@@ -304,4 +309,5 @@ struct ComingSoonView: View {
         }
     }
 }
+
 
