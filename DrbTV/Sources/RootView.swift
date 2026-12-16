@@ -8,15 +8,15 @@ struct RootView: View {
             DrbBackground()
             TabView {
             StreamView()
-                .tabItem { Label("بث", systemImage: "tv.fill") }
-            ComingSoonView(title: "الرحلات", icon: "car.fill")
-                .tabItem { Label("الرحلات", systemImage: "car.fill") }
-            ComingSoonView(title: "الأدوات", icon: "square.grid.2x2.fill")
-                .tabItem { Label("الأدوات", systemImage: "square.grid.2x2.fill") }
-            ComingSoonView(title: "الأصوات", icon: "speaker.wave.2.fill")
-                .tabItem { Label("الأصوات", systemImage: "speaker.wave.2.fill") }
+                .tabItem { Label("��", systemImage: "tv.fill") }
+            ComingSoonView(title: "�驥韢", icon: "car.fill")
+                .tabItem { Label("�驥韢", systemImage: "car.fill") }
+            ComingSoonView(title: "�隧ퟢ", icon: "square.grid.2x2.fill")
+                .tabItem { Label("�隧ퟢ", systemImage: "square.grid.2x2.fill") }
+            ComingSoonView(title: "�隭ퟢ", icon: "speaker.wave.2.fill")
+                .tabItem { Label("�隭ퟢ", systemImage: "speaker.wave.2.fill") }
             AccountView(hasEnteredApp: $hasEnteredApp)
-                .tabItem { Label("حسابي", systemImage: "person.crop.circle.fill") }
+                .tabItem { Label("�����", systemImage: "person.crop.circle.fill") }
             }
             .background(Color.clear)
             .tint(Color.drbAccent)
@@ -31,17 +31,20 @@ struct DrbBackground: View {
             .scaledToFill()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .clipped()
-            .overlay(Color.black.opacity(0.16))
+            .overlay(Color.white.opacity(0.04))
             .ignoresSafeArea()
     }
 }
 
 extension Color {
-    static let drbAccent = Color(red: 0.35, green: 0.22, blue: 0.96)
-    static let drbCard = Color(red: 0.12, green: 0.10, blue: 0.16)
+    // Clean light theme: white surfaces with dark text and a restrained navy accent.
+    static let drbAccent = Color(red: 0.09, green: 0.18, blue: 0.30)
+    static let drbCard = Color.white.opacity(0.94)
+    static let drbText = Color.black.opacity(0.88)
+    static let drbSecondaryText = Color.black.opacity(0.58)
 }
 
-// MARK: - شاشة البث
+// MARK: - ���� �頣
 
 struct StreamView: View {
     @ObservedObject private var receiver = MirrorReceiver.shared
@@ -65,7 +68,7 @@ struct StreamView: View {
             }
             .scrollContentBackground(.hidden)
             .background(Color.clear)
-            .navigationTitle("بث")
+            .navigationTitle("��")
             .toolbarBackground(.hidden, for: .navigationBar)
             .overlay(BroadcastPickerHost().frame(width: 1, height: 1), alignment: .topLeading)
             .sheet(isPresented: $showPaywall) { PaywallView() }
@@ -75,8 +78,8 @@ struct StreamView: View {
     private var optionsCard: some View {
         VStack(spacing: 0) {
             OptionRow(icon: "rectangle.on.rectangle",
-                      title: "انعكاس iPhone",
-                      subtitle: receiver.isStreaming ? "شغّال الآن" : (sub.isPro ? "شارك شاشتك مباشرة" : "يتطلب اشتراك وصلة Pro"),
+                      title: "���蟫 iPhone",
+                      subtitle: receiver.isStreaming ? "�䑟� ���" : (sub.isPro ? "���� ����� ꠟ���" : "��� ������ ��� Pro"),
                       highlight: receiver.isStreaming) {
                 if sub.isPro {
                     BroadcastPicker.shared.present()
@@ -84,32 +87,33 @@ struct StreamView: View {
                     showPaywall = true
                 }
             }
-            Divider().background(Color.white.opacity(0.1)).padding(.horizontal)
-            OptionRow(icon: "folder", title: "فيديوهات محلية", subtitle: "قريباً", enabled: false) {}
-            Divider().background(Color.white.opacity(0.1)).padding(.horizontal)
-            OptionRow(icon: "globe", title: "المتصفح", subtitle: "قريباً", enabled: false) {}
+            Divider().background(Color.black.opacity(0.08)).padding(.horizontal)
+            OptionRow(icon: "folder", title: "����쟢 ���", subtitle: "��", enabled: false) {}
+            Divider().background(Color.black.opacity(0.08)).padding(.horizontal)
+            OptionRow(icon: "globe", title: "��ꢭ�", subtitle: "��", enabled: false) {}
         }
         .background(Color.drbCard)
         .clipShape(RoundedRectangle(cornerRadius: 24))
+        .overlay(RoundedRectangle(cornerRadius: 24).stroke(Color.black.opacity(0.08), lineWidth: 1))
     }
 
-    // بطاقة البث المباشر: الإحصائيات + زر الإيقاف
+    // ��� �頣 ��ꠟ��: �靥��� + �� �����
     private var liveCard: some View {
         VStack(spacing: 14) {
             HStack(spacing: 8) {
                 Circle().fill(Color.red).frame(width: 10, height: 10)
-                Text("الانعكاس شغّال").font(.headline)
+                Text("����蟫 �䑟�").font(.headline)
                 Spacer()
             }
             HStack(spacing: 10) {
-                StatTile(value: "\(receiver.fps)", label: "إطار/ث")
-                StatTile(value: "\(receiver.kbPerSecond)", label: "كيلوبايت/ث")
-                StatTile(value: resolutionText, label: "الدقة")
+                StatTile(value: "\(receiver.fps)", label: "�៩/�")
+                StatTile(value: "\(receiver.kbPerSecond)", label: "�������/�")
+                StatTile(value: resolutionText, label: "���")
             }
             Button(role: .destructive) {
                 receiver.stopBroadcast()
             } label: {
-                Label("إيقاف الانعكاس", systemImage: "stop.fill")
+                Label("���� ����蟫", systemImage: "stop.fill")
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 14)
@@ -117,27 +121,28 @@ struct StreamView: View {
                     .foregroundStyle(Color.red)
                     .clipShape(RoundedRectangle(cornerRadius: 16))
             }
-            Text("الرقم يقل لما تكون الشاشة ثابتة، هذا طبيعي.")
+            Text("���� ��� �� ���� �鬟�� �����? 쨟 ����.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
         .padding()
         .background(Color.drbCard)
         .clipShape(RoundedRectangle(cornerRadius: 24))
+        .overlay(RoundedRectangle(cornerRadius: 24).stroke(Color.black.opacity(0.08), lineWidth: 1))
         .transition(.opacity.combined(with: .move(edge: .top)))
     }
 
     private var resolutionText: String {
         let s = receiver.resolution
-        guard s.width > 0 else { return "—" }
-        return "\(Int(s.width))×\(Int(s.height))"
+        guard s.width > 0 else { return "?" }
+        return "\(Int(s.width))?\(Int(s.height))"
     }
 
-    // اختيار الجودة
+    // ��� �����
     private var qualityCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("جودة الانعكاس").font(.headline)
-            Picker("الجودة", selection: $receiver.quality) {
+            Text("���� ����蟫").font(.headline)
+            Picker("�����", selection: $receiver.quality) {
                 ForEach(MirrorQuality.allCases) { q in
                     Text(q.title).tag(q)
                 }
@@ -146,11 +151,11 @@ struct StreamView: View {
             Text(receiver.quality.subtitle)
                 .font(.footnote)
                 .foregroundStyle(.secondary)
-            Divider().background(Color.white.opacity(0.1))
+            Divider().background(Color.black.opacity(0.08))
             Toggle(isOn: $showPreview) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("إظهار المعاينة في الجوال")
-                    Text("اطفيها لتوفير البطارية")
+                    Text("��쟩 ������ �� ����")
+                    Text("����� ���� ��៩�")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -160,6 +165,7 @@ struct StreamView: View {
         .padding()
         .background(Color.drbCard)
         .clipShape(RoundedRectangle(cornerRadius: 24))
+        .overlay(RoundedRectangle(cornerRadius: 24).stroke(Color.black.opacity(0.08), lineWidth: 1))
     }
 
     @ViewBuilder
@@ -167,13 +173,13 @@ struct StreamView: View {
         if showPreview {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Text("معاينة الانعكاس").font(.headline)
+                    Text("���� ����蟫").font(.headline)
                     Spacer()
                     HStack(spacing: 6) {
                         Circle()
                             .fill(receiver.isStreaming ? Color.green : Color.gray)
                             .frame(width: 8, height: 8)
-                        Text(receiver.isStreaming ? "شغّال" : "متوقف")
+                        Text(receiver.isStreaming ? "�䑟�" : "����")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -192,7 +198,7 @@ struct StreamView: View {
                             Image(systemName: "rectangle.dashed")
                                 .font(.largeTitle)
                                 .foregroundStyle(.secondary)
-                            Text("اضغط «انعكاس iPhone» ثم «بدء المشاركة»")
+                            Text("���� ����蟫 iPhone� �� ���� ��꬟�衯")
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
                         }
@@ -208,11 +214,11 @@ struct StreamView: View {
             Image(systemName: carPlay.isConnected ? "checkmark.circle.fill" : "car.side")
                 .font(.system(size: 40))
                 .foregroundStyle(carPlay.isConnected ? Color.green : Color.drbAccent)
-            Text(carPlay.isConnected ? "CarPlay متصل" : "CarPlay غير متصل")
+            Text(carPlay.isConnected ? "CarPlay ꢭ�" : "CarPlay �� ꢭ�")
                 .font(.title3.bold())
             Text(carPlay.isConnected
-                 ? "الانعكاس يظهر الحين على شاشة سيارتك."
-                 : "اتصل بسيارتك للمشاهدة على شاشتها. المعاينة تشتغل على الجوال.")
+                 ? "����蟫 ��� ���� ��� ���� ���."
+                 : "���� ���� ��꬟짡 ��� �����. ������ ����� ��� ����.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -235,7 +241,7 @@ struct StatTile: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 12)
-        .background(Color.white.opacity(0.06))
+        .background(Color.black.opacity(0.05))
         .clipShape(RoundedRectangle(cornerRadius: 14))
     }
 }
@@ -258,7 +264,7 @@ struct OptionRow: View {
                     .background(Color.drbAccent.opacity(0.15))
                     .clipShape(RoundedRectangle(cornerRadius: 16))
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(title).font(.headline).foregroundStyle(.white)
+                    Text(title).font(.headline).foregroundStyle(Color.drbText)
                     Text(subtitle).font(.subheadline)
                         .foregroundStyle(highlight ? Color.green : Color.secondary)
                 }
@@ -280,7 +286,7 @@ struct ComingSoonView: View {
         NavigationStack {
             VStack(spacing: 12) {
                 Image(systemName: icon).font(.system(size: 48)).foregroundStyle(Color.drbAccent)
-                Text("قريباً").font(.title2.bold())
+                Text("��").font(.title2.bold())
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.clear)
@@ -289,3 +295,4 @@ struct ComingSoonView: View {
         }
     }
 }
+
