@@ -11,10 +11,9 @@ struct DRBWelcomeBackground: View {
                 .overlay {
                     LinearGradient(
                         stops: [
-                            .init(color: .black.opacity(0.00), location: 0.48),
-                            .init(color: .black.opacity(0.05), location: 0.68),
-                            .init(color: .black.opacity(0.34), location: 0.82),
-                            .init(color: .black.opacity(0.88), location: 1.0)
+                            .init(color: .black.opacity(0.00), location: 0.58),
+                            .init(color: .black.opacity(0.08), location: 0.76),
+                            .init(color: .black.opacity(0.36), location: 1.0)
                         ],
                         startPoint: .top,
                         endPoint: .bottom
@@ -43,18 +42,23 @@ struct WelcomeView: View {
                             language = isArabic ? "en" : "ar"
                         }
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(.white.opacity(0.92))
+                        .foregroundStyle(.white.opacity(0.95))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
-                        .background(.black.opacity(0.16))
+                        .background(.black.opacity(0.18))
                         .clipShape(Capsule())
                         .accessibilityLabel(isArabic ? "Switch to English" : "التبديل إلى العربية")
 
                         Spacer()
+
+                        Text("TV drb")
+                            .font(.system(size: 30, weight: .bold, design: .rounded))
+                            .foregroundStyle(.white)
+                            .shadow(color: .black.opacity(0.18), radius: 2, y: 1)
                     }
                     .environment(\.layoutDirection, .leftToRight)
-                    .padding(.horizontal, 22)
-                    .padding(.top, 10)
+                    .padding(.horizontal, 24)
+                    .padding(.top, max(geometry.safeAreaInsets.top, 12) + 4)
 
                     Spacer(minLength: 24)
 
@@ -65,6 +69,7 @@ struct WelcomeView: View {
                             .multilineTextAlignment(.center)
                             .lineLimit(1)
                             .minimumScaleFactor(0.68)
+                            .shadow(color: .black.opacity(0.26), radius: 3, y: 1)
                             .padding(.bottom, 24)
 
                         Button { authMode = .signUp } label: {
@@ -104,12 +109,17 @@ struct WelcomeView: View {
                         }
                         .font(.system(size: 19, weight: .medium, design: .rounded))
                         .foregroundStyle(.white.opacity(0.96))
+                        .shadow(color: .black.opacity(0.25), radius: 3, y: 1)
                         .frame(height: 38)
                     }
                     .padding(.horizontal, 36)
                     .padding(.bottom, max(geometry.safeAreaInsets.bottom, 18) + 14)
                     .offset(y: geometry.size.height * 0.025)
                 }
+
+                DRBRoadSign(isArabic: isArabic)
+                    .position(x: geometry.size.width * 0.76, y: geometry.size.height * 0.71)
+                    .allowsHitTesting(false)
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
             .background(.black)
@@ -127,6 +137,61 @@ struct WelcomeView: View {
         } message: {
             Text(isArabic ? "يمكنك المتابعة كضيف حاليًا." : "You can continue as a guest for now.")
         }
+    }
+}
+
+private struct DRBRoadSign: View {
+    let isArabic: Bool
+
+    private var destinations: [String] {
+        isArabic
+            ? ["الرياض 100 كم", "الدمام 500 كم", "جدة 1050 كم"]
+            : ["Riyadh 100 km", "Dammam 500 km", "Jeddah 1050 km"]
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            VStack(spacing: 1) {
+                ForEach(destinations, id: \.self) { destination in
+                    HStack(spacing: 4) {
+                        Image(systemName: "arrow.up")
+                            .font(.system(size: 10, weight: .heavy))
+                            .frame(width: 10)
+                        Text(destination)
+                            .font(.system(size: 10, weight: .bold, design: .rounded))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.72)
+                            .frame(maxWidth: .infinity, alignment: .trailing)
+                    }
+                    .environment(\.layoutDirection, .leftToRight)
+                    .foregroundStyle(.white)
+                    .frame(height: 15)
+                    .overlay(alignment: .bottom) {
+                        if destination != destinations.last {
+                            Rectangle()
+                                .fill(.white.opacity(0.75))
+                                .frame(height: 0.5)
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 4)
+            .frame(width: 116)
+            .background(Color(red: 0.04, green: 0.31, blue: 0.17))
+            .overlay(
+                RoundedRectangle(cornerRadius: 3)
+                    .stroke(.white.opacity(0.92), lineWidth: 1)
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 3))
+
+            HStack(spacing: 38) {
+                Rectangle().fill(Color.gray.opacity(0.95)).frame(width: 2, height: 14)
+                Rectangle().fill(Color.gray.opacity(0.95)).frame(width: 2, height: 14)
+            }
+            .frame(width: 88)
+        }
+        .shadow(color: .black.opacity(0.28), radius: 2, y: 1)
     }
 }
 
