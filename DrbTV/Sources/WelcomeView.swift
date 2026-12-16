@@ -116,10 +116,6 @@ struct WelcomeView: View {
                     .padding(.bottom, max(geometry.safeAreaInsets.bottom, 18) + 14)
                     .offset(y: geometry.size.height * 0.025)
                 }
-
-                DRBRoadSign(isArabic: isArabic)
-                    .position(x: geometry.size.width * 0.76, y: geometry.size.height * 0.71)
-                    .allowsHitTesting(false)
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
             .background(.black)
@@ -137,61 +133,6 @@ struct WelcomeView: View {
         } message: {
             Text(isArabic ? "يمكنك المتابعة كضيف حاليًا." : "You can continue as a guest for now.")
         }
-    }
-}
-
-private struct DRBRoadSign: View {
-    let isArabic: Bool
-
-    private var destinations: [String] {
-        isArabic
-            ? ["الرياض 100 كم", "الدمام 500 كم", "جدة 1050 كم"]
-            : ["Riyadh 100 km", "Dammam 500 km", "Jeddah 1050 km"]
-    }
-
-    var body: some View {
-        VStack(spacing: 0) {
-            VStack(spacing: 1) {
-                ForEach(destinations, id: \.self) { destination in
-                    HStack(spacing: 4) {
-                        Image(systemName: "arrow.up")
-                            .font(.system(size: 10, weight: .heavy))
-                            .frame(width: 10)
-                        Text(destination)
-                            .font(.system(size: 10, weight: .bold, design: .rounded))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.72)
-                            .frame(maxWidth: .infinity, alignment: .trailing)
-                    }
-                    .environment(\.layoutDirection, .leftToRight)
-                    .foregroundStyle(.white)
-                    .frame(height: 15)
-                    .overlay(alignment: .bottom) {
-                        if destination != destinations.last {
-                            Rectangle()
-                                .fill(.white.opacity(0.75))
-                                .frame(height: 0.5)
-                        }
-                    }
-                }
-            }
-            .padding(.horizontal, 6)
-            .padding(.vertical, 4)
-            .frame(width: 116)
-            .background(Color(red: 0.04, green: 0.31, blue: 0.17))
-            .overlay(
-                RoundedRectangle(cornerRadius: 3)
-                    .stroke(.white.opacity(0.92), lineWidth: 1)
-            )
-            .clipShape(RoundedRectangle(cornerRadius: 3))
-
-            HStack(spacing: 38) {
-                Rectangle().fill(Color.gray.opacity(0.95)).frame(width: 2, height: 14)
-                Rectangle().fill(Color.gray.opacity(0.95)).frame(width: 2, height: 14)
-            }
-            .frame(width: 88)
-        }
-        .shadow(color: .black.opacity(0.28), radius: 2, y: 1)
     }
 }
 
