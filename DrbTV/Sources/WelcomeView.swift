@@ -38,33 +38,30 @@ struct WelcomeView: View {
                 DRBWelcomeBackground()
 
                 VStack(spacing: 0) {
-                    HStack {
-                        Button(isArabic ? "English" : "��㩠�") {
-                            language = isArabic ? "en" : "ar"
-                        }
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 8)
-                        .background(.black.opacity(0.28))
-                        .clipShape(Capsule())
-
-                        Spacer()
+                    Button(isArabic ? "English" : "العربية") {
+                        language = isArabic ? "en" : "ar"
                     }
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .background(.black.opacity(0.28))
+                    .clipShape(Capsule())
+                    .frame(maxWidth: .infinity, alignment: .trailing)
                     .padding(.horizontal, 28)
                     .padding(.top, 18)
 
                     Spacer()
 
                     VStack(spacing: 18) {
-                        Text(isArabic ? "��� ���� ���� ��� ���� ���" : "Mirror your phone screen on your car display")
+                        Text(isArabic ? "اعرض شاشة جوالك على شاشة سيارتك" : "Mirror your phone screen on your car display")
                             .font(.system(size: 28, weight: .bold, design: .rounded))
                             .foregroundStyle(.white)
                             .multilineTextAlignment(.center)
                             .minimumScaleFactor(0.8)
 
                         Button { authMode = .signUp } label: {
-                            Text(isArabic ? "�묟� ����" : "Create account")
+                            Text(isArabic ? "إنشاء حساب" : "Create account")
                                 .font(.headline)
                                 .foregroundStyle(.white)
                                 .frame(maxWidth: .infinity)
@@ -74,7 +71,7 @@ struct WelcomeView: View {
                         }
 
                         Button { authMode = .login } label: {
-                            Text(isArabic ? "����� �駦��" : "Log in")
+                            Text(isArabic ? "تسجيل الدخول" : "Log in")
                                 .font(.headline)
                                 .foregroundStyle(.white)
                                 .frame(maxWidth: .infinity)
@@ -87,7 +84,7 @@ struct WelcomeView: View {
                                 .stroke(.white.opacity(0.85), lineWidth: 1)
                         )
 
-                        Button(isArabic ? "ꢟ�� ����" : "Continue as guest") {
+                        Button(isArabic ? "متابعة كضيف" : "Continue as guest") {
                             hasEnteredApp = true
                         }
                         .font(.subheadline.weight(.medium))
@@ -108,10 +105,10 @@ struct WelcomeView: View {
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
         }
-        .alert(isArabic ? "�㨩 �韢���" : "Connection unavailable", isPresented: $showNotConnected) {
-            Button(isArabic ? "����" : "OK", role: .cancel) {}
+        .alert(isArabic ? "تعذر الاتصال" : "Connection unavailable", isPresented: $showNotConnected) {
+            Button(isArabic ? "حسنًا" : "OK", role: .cancel) {}
         } message: {
-            Text(isArabic ? "����� ��ꢟ�� ���� �����." : "You can continue as a guest for now.")
+            Text(isArabic ? "يمكنك المتابعة كضيف حاليًا." : "You can continue as a guest for now.")
         }
     }
 }
@@ -132,7 +129,7 @@ private struct AuthFormView: View {
 
     private var title: String {
         isArabic
-            ? (mode == .signUp ? "�묟� ����" : "����� �駦��")
+            ? (mode == .signUp ? "إنشاء حساب" : "تسجيل الدخول")
             : (mode == .signUp ? "Create account" : "Log in")
     }
 
@@ -147,18 +144,18 @@ private struct AuthFormView: View {
             Form {
                 Section {
                     if mode == .signUp {
-                        TextField(isArabic ? "�韫�" : "Name", text: $name)
+                        TextField(isArabic ? "الاسم" : "Name", text: $name)
                             .textContentType(.name)
                     }
-                    TextField(isArabic ? "�頩� ���袩���" : "Email", text: $email)
+                    TextField(isArabic ? "البريد الإلكتروني" : "Email", text: $email)
                         .textContentType(.emailAddress)
                         .keyboardType(.emailAddress)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                    SecureField(isArabic ? "��� �����" : "Password", text: $password)
+                    SecureField(isArabic ? "كلمة المرور" : "Password", text: $password)
                         .textContentType(mode == .login ? .password : .newPassword)
                 } footer: {
-                    Text(isArabic ? "���� ��럢� ��ꢟ��." : "Enter your details to continue.")
+                    Text(isArabic ? "أدخل بياناتك للمتابعة." : "Enter your details to continue.")
                 }
 
                 Section {
@@ -171,11 +168,9 @@ private struct AuthFormView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button(isArabic ? "����" : "Close") { dismiss() }
+                    Button(isArabic ? "إغلاق" : "Close") { dismiss() }
                 }
             }
         }
     }
 }
-
-
