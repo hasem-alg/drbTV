@@ -1,10 +1,10 @@
 import SwiftUI
 import FirebaseCore
-import FirebaseAuth
 
 @main
 struct DrbTVApp: App {
     @AppStorage("drb.hasEnteredApp") private var hasEnteredApp = false
+    @AppStorage("drb.language") private var language = "ar"
 
     init() {
         FirebaseApp.configure()
@@ -21,19 +21,14 @@ struct DrbTVApp: App {
                     WelcomeView(hasEnteredApp: $hasEnteredApp)
                 }
             }
-            .environment(\.layoutDirection, .rightToLeft)
-            .environment(\.locale, Locale(identifier: "ar"))
+            .environment(\.layoutDirection, language == "ar" ? .rightToLeft : .leftToRight)
+            .environment(\.locale, Locale(identifier: language))
             .preferredColorScheme(.light)
-            .onChange(of: hasEnteredApp) { entered in
-                if !entered { try? Auth.auth().signOut() }
-            }
         }
     }
 }
 
-/// ��� ����� CarPlay (����� �� CarPlaySceneDelegate).
 final class CarPlayState: ObservableObject {
     static let shared = CarPlayState()
     @Published var isConnected = false
 }
-
