@@ -35,7 +35,7 @@ targets:
     info:
       path: DrbTV/Info.plist
       properties:
-        CFBundleDisplayName: drb
+        CFBundleDisplayName: drb carply
         CFBundleDevelopmentRegion: ar
         LSRequiresIPhoneOS: true
         UILaunchScreen: {}
@@ -64,7 +64,7 @@ targets:
     info:
       path: DrbBroadcast/Info.plist
       properties:
-        CFBundleDisplayName: drb
+        CFBundleDisplayName: drb carply
         NSExtension:
           NSExtensionPointIdentifier: com.apple.broadcast-services-upload
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SampleHandler
