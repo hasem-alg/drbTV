@@ -37,6 +37,17 @@ workflows:
               raise SystemExit('Firebase configuration does not match the iOS app')
           pathlib.Path('DrbTV/GoogleService-Info.plist').write_bytes(data)
           PY
+      - name: Check localization keys
+        script: |
+          python3 - <<'PY'
+          import collections, pathlib, re
+          source = pathlib.Path('DrbTV/Sources/Localization.swift').read_text(encoding='utf-8')
+          entries = re.findall(r'^\s*"((?:[^"\\]|\\.)*)":\s*\[', source, re.MULTILINE)
+          duplicates = [key for key, count in collections.Counter(entries).items() if count > 1]
+          if not entries or duplicates:
+              raise SystemExit('Missing or duplicate localization keys: ' + repr(duplicates))
+          print('Localization keys verified:', len(entries))
+          PY
       - name: Install XcodeGen
         script: brew install xcodegen
       - name: Generate Xcode project
