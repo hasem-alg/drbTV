@@ -37,7 +37,7 @@ struct PaywallView: View {
                         }
                     }
                     if let error = sub.lastErrorMessage {
-                        Text(error).font(.footnote).foregroundStyle(.red)
+                        Text(L10n.error(error)).font(.footnote).foregroundStyle(.red)
                     }
                     Button {
                         guard let product = selected else { return }
