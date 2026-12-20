@@ -3,21 +3,22 @@ import SwiftUI
 struct RootView: View {
     @Binding var hasEnteredApp: Bool
     @AppStorage("drb.language") private var language = "ar"
+    @State private var tab: ServiceTab = .home
 
     var body: some View {
         ZStack {
             DrbBackground()
-            TabView {
-                StreamView()
-                    .tabItem { Label(L10n.t("Mirror iPhone"), systemImage: "tv.fill") }
-                ComingSoonView(title: L10n.t("Car"), icon: "car.fill")
-                    .tabItem { Label(L10n.t("Car"), systemImage: "car.fill") }
-                ComingSoonView(title: L10n.t("Files"), icon: "square.grid.2x2.fill")
-                    .tabItem { Label(L10n.t("Files"), systemImage: "square.grid.2x2.fill") }
-                ComingSoonView(title: L10n.t("Audio"), icon: "speaker.wave.2.fill")
-                    .tabItem { Label(L10n.t("Audio"), systemImage: "speaker.wave.2.fill") }
+            TabView(selection: $tab) {
+                HomeDashboard(tab: $tab)
+                    .tabItem { Label(ServiceText.t("Home"), systemImage: "house.fill") }.tag(ServiceTab.home)
+                CarStatusView()
+                    .tabItem { Label(L10n.t("Car"), systemImage: "car.fill") }.tag(ServiceTab.car)
+                FilesLibraryView()
+                    .tabItem { Label(L10n.t("Files"), systemImage: "folder.fill") }.tag(ServiceTab.files)
+                AudioLibraryView()
+                    .tabItem { Label(L10n.t("Audio"), systemImage: "speaker.wave.2.fill") }.tag(ServiceTab.audio)
                 AccountView(hasEnteredApp: $hasEnteredApp)
-                    .tabItem { Label(L10n.t("Account"), systemImage: "person.crop.circle.fill") }
+                    .tabItem { Label(L10n.t("Account"), systemImage: "person.crop.circle.fill") }.tag(ServiceTab.account)
             }
             .tint(Color.drbAccent)
             .id(language)
@@ -51,24 +52,22 @@ struct StreamView: View {
     @State private var showPaywall = false
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: 20) {
-                    optionsCard
-                    if receiver.isStreaming { liveCard }
-                    qualityCard
-                    if showPreview { previewSection }
-                    carPlayStatus
-                }
-                .padding()
+        ScrollView {
+            VStack(spacing: 20) {
+                optionsCard
+                if receiver.isStreaming { liveCard }
+                qualityCard
+                if showPreview { previewSection }
+                carPlayStatus
             }
-            .scrollContentBackground(.hidden)
-            .background(Color.clear)
-            .navigationTitle(L10n.t("Mirror iPhone"))
-            .toolbarBackground(.hidden, for: .navigationBar)
-            .overlay(BroadcastPickerHost().frame(width: 1, height: 1), alignment: .topLeading)
-            .sheet(isPresented: $showPaywall) { PaywallView() }
+            .padding()
         }
+        .scrollContentBackground(.hidden)
+        .background(Color.clear)
+        .navigationTitle(L10n.t("Mirror iPhone"))
+        .toolbarBackground(.hidden, for: .navigationBar)
+        .overlay(BroadcastPickerHost().frame(width: 1, height: 1), alignment: .topLeading)
+        .sheet(isPresented: $showPaywall) { PaywallView() }
     }
 
     private var optionsCard: some View {
@@ -81,12 +80,7 @@ struct StreamView: View {
                 if sub.isPro { BroadcastPicker.shared.present() }
                 else { showPaywall = true }
             }
-            Divider().padding(.horizontal)
-            OptionRow(icon: "folder", title: L10n.t("Files"),
-                      subtitle: L10n.t("Coming soon"), enabled: false) {}
-            Divider().padding(.horizontal)
-            OptionRow(icon: "globe", title: L10n.t("Web"),
-                      subtitle: L10n.t("Coming soon"), enabled: false) {}
+
         }
         .background(Color.drbCard)
         .clipShape(RoundedRectangle(cornerRadius: 24))
@@ -225,18 +219,3 @@ struct OptionRow: View {
     }
 }
 
-struct ComingSoonView: View {
-    let title: String
-    let icon: String
-    var body: some View {
-        NavigationStack {
-            VStack(spacing: 12) {
-                Image(systemName: icon).font(.system(size: 48)).foregroundStyle(Color.drbAccent)
-                Text(L10n.t("Coming soon")).font(.title2.bold())
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .navigationTitle(title)
-            .toolbarBackground(.hidden, for: .navigationBar)
-        }
-    }
-}
