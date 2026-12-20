@@ -153,6 +153,17 @@ final class AudioPlayback: NSObject, ObservableObject, AVAudioPlayerDelegate {
         }
     }
 
+    func skip(by offset: Int) {
+        let tracks = ServiceLibrary.shared.items.filter { $0.kind == .audio }
+        guard !tracks.isEmpty else { return }
+        guard let index = tracks.firstIndex(where: { $0.id == current?.id }) else {
+            play(tracks[0]); return
+        }
+        let next = index + offset
+        guard tracks.indices.contains(next) else { return }
+        play(tracks[next])
+    }
+
     func seek(_ time: Double) {
         guard let player else { return }
         player.currentTime = min(max(0, time), duration)
@@ -178,6 +189,7 @@ final class AudioPlayback: NSObject, ObservableObject, AVAudioPlayerDelegate {
             self.position = self.duration
             self.player?.currentTime = 0
             self.stopTimer()
+            if flag { self.skip(by: 1) }
         }
     }
 }
