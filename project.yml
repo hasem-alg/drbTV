@@ -47,6 +47,8 @@ targets:
         CFBundleDevelopmentRegion: ar
         LSRequiresIPhoneOS: true
         UILaunchScreen: {}
+        UIBackgroundModes:
+          - audio
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         UIApplicationSceneManifest:
