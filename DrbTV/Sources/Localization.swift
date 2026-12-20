@@ -39,6 +39,10 @@ enum L10n {
     }
 
     private static let translations: [String: [String]] = [
+        "Welcome back": ["أهلًا بعودتك", "Te damos la bienvenida", "Bon retour", "Tekrar hoş geldiniz"],
+        "Create your account": ["أنشئ حسابك", "Crea tu cuenta", "Créez votre compte", "Hesabınızı oluşturun"],
+        "Show password": ["إظهار كلمة المرور", "Mostrar contraseña", "Afficher le mot de passe", "Şifreyi göster"],
+        "Hide password": ["إخفاء كلمة المرور", "Ocultar contraseña", "Masquer le mot de passe", "Şifreyi gizle"],
         "Verify email": ["تأكيد البريد الإلكتروني", "Verificar correo", "Vérifier l’e-mail", "E-postayı doğrula"],
         "Verification email sent": ["تم إرسال رسالة التأكيد", "Correo de verificación enviado", "E-mail de vérification envoyé", "Doğrulama e-postası gönderildi"],
         "Sign out failed": ["تعذر تسجيل الخروج. حاول مجددًا.", "No se pudo cerrar sesión. Inténtalo de nuevo.", "Déconnexion impossible. Réessayez.", "Çıkış yapılamadı. Tekrar deneyin."],
