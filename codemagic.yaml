@@ -21,6 +21,20 @@ workflows:
         APP_STORE_APPLE_ID: "6846426882"
       xcode: latest
     scripts:
+      - name: Prepare Firebase iOS configuration
+        script: |
+          set -e
+          python3 - <<'PY'
+          import base64, os, pathlib, plistlib
+          encoded = os.environ.get('FIREBASE_IOS_PLIST_BASE64', '')
+          if not encoded:
+              raise SystemExit('Missing protected FIREBASE_IOS_PLIST_BASE64 variable')
+          data = base64.b64decode(encoded, validate=True)
+          config = plistlib.loads(data)
+          if config.get('BUNDLE_ID') != 'com.hasem.waslah' or not config.get('GOOGLE_APP_ID') or not config.get('API_KEY'):
+              raise SystemExit('Firebase configuration does not match the iOS app')
+          pathlib.Path('DrbTV/GoogleService-Info.plist').write_bytes(data)
+          PY
       - name: Install XcodeGen
         script: brew install xcodegen
       - name: Generate Xcode project
