@@ -130,17 +130,16 @@ final class SubscriptionManager: ObservableObject {
         isPro = isOwnerUnlocked || isOwnerAccount || activeProductID != nil
     }
 
-    // Owner access is limited to the verified Firebase email address.
+    // Owner access is tied to the Firebase UID of the designated account.
     private func updateOwnerAccount(_ user: User?) {
-        guard let user, user.isEmailVerified, let email = user.email else {
+        guard let user else {
             isOwnerAccount = false
             recomputeIsPro()
             return
         }
-        let normalized = email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        let digest = SHA256.hash(data: Data(normalized.utf8))
+        let digest = SHA256.hash(data: Data(user.uid.utf8))
         let hash = digest.map { String(format: "%02x", $0) }.joined()
-        isOwnerAccount = hash == "ab318e1b04cad320b34f301b9be90b4b5702231709153ad32ddd252d38109826"
+        isOwnerAccount = hash == "fa34e16da398b4b936108976a23e4179d7c40bdec8060820c4039c0c9ff6441d"
         recomputeIsPro()
     }
 
