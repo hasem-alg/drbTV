@@ -39,6 +39,8 @@ enum L10n {
     }
 
     private static let translations: [String: [String]] = [
+        "Verify email": ["تأكيد البريد الإلكتروني", "Verificar correo", "Vérifier l’e-mail", "E-postayı doğrula"],
+        "Verification email sent": ["تم إرسال رسالة التأكيد", "Correo de verificación enviado", "E-mail de vérification envoyé", "Doğrulama e-postası gönderildi"],
         "Sign out failed": ["تعذر تسجيل الخروج. حاول مجددًا.", "No se pudo cerrar sesión. Inténtalo de nuevo.", "Déconnexion impossible. Réessayez.", "Çıkış yapılamadı. Tekrar deneyin."],
         "Terms of use": ["شروط الاستخدام", "Términos de uso", "Conditions d’utilisation", "Kullanım koşulları"],
         "Privacy policy": ["سياسة الخصوصية", "Política de privacidad", "Confidentialité", "Gizlilik politikası"],
