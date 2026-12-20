@@ -1,13 +1,6 @@
 import SwiftUI
 import FirebaseAuth
 
-private enum AuthPalette {
-    static let teal = Color(red: 0.03, green: 0.30, blue: 0.31)
-    static let sand = Color(red: 0.91, green: 0.72, blue: 0.46)
-    static let cream = Color(red: 0.99, green: 0.96, blue: 0.91)
-    static let ink = Color(red: 0.08, green: 0.22, blue: 0.23)
-}
-
 struct DRBWelcomeBackground: View {
     var body: some View {
         GeometryReader { geometry in
@@ -34,7 +27,7 @@ struct WelcomeView: View {
                 HStack {
                     LanguageMenu()
                         .padding(10)
-                        .background(AuthPalette.teal.opacity(0.85), in: Capsule())
+                        .background(.black.opacity(0.4), in: Capsule())
                     Spacer()
                     Text("drb carply").font(.system(size: 30, weight: .bold, design: .rounded))
                 }
@@ -45,15 +38,13 @@ struct WelcomeView: View {
                 Button { authMode = .signUp } label: {
                     Text(L10n.t("Create account")).font(.headline)
                         .frame(maxWidth: .infinity).padding()
-                        .foregroundStyle(AuthPalette.ink)
-                        .background(AuthPalette.sand, in: Capsule())
+                        .background(Color.drbAccent, in: Capsule())
                 }
                 Button { authMode = .login } label: {
                     Text(L10n.t("Log in")).font(.headline)
                         .frame(maxWidth: .infinity).padding()
-                        .foregroundStyle(.white)
-                        .background(AuthPalette.teal, in: Capsule())
-                        .overlay(Capsule().stroke(AuthPalette.cream.opacity(0.7), lineWidth: 1))
+                        .background(.black.opacity(0.35), in: Capsule())
+                        .overlay(Capsule().stroke(.white.opacity(0.8)))
                 }
                 Button(L10n.t("Continue as guest")) {
                     hasEnteredApp = true
@@ -105,8 +96,8 @@ private struct AuthFormView: View {
             && cleanEmail.contains("@") && password.count >= 6
     }
 
-    private let ink = AuthPalette.ink
-    private let paper = AuthPalette.cream
+    private let ink = Color(red: 0.09, green: 0.18, blue: 0.30)
+    private let paper = Color(red: 0.98, green: 0.97, blue: 0.95)
 
     var body: some View {
         ZStack {
@@ -119,7 +110,7 @@ private struct AuthFormView: View {
                             Image(systemName: "xmark")
                                 .font(.system(size: 15, weight: .semibold))
                                 .frame(width: 42, height: 42)
-                                .background(AuthPalette.teal.opacity(0.85), in: Circle())
+                                .background(.black.opacity(0.42), in: Circle())
                         }
                         .accessibilityLabel(L10n.t("Close"))
                         .disabled(busy)
@@ -127,7 +118,7 @@ private struct AuthFormView: View {
                         LanguageMenu()
                             .padding(.horizontal, 14)
                             .padding(.vertical, 10)
-                            .background(AuthPalette.teal.opacity(0.85), in: Capsule())
+                            .background(.black.opacity(0.42), in: Capsule())
                     }
                     .foregroundStyle(.white)
 
@@ -205,9 +196,8 @@ private struct AuthFormView: View {
                                 Spacer()
                             }
                             .frame(minHeight: 52)
-                            .foregroundStyle(mode == .signUp ? ink : .white)
-                            .background((mode == .signUp ? AuthPalette.sand : AuthPalette.teal).opacity(valid ? 1 : 0.76),
-                                        in: RoundedRectangle(cornerRadius: 16))
+                            .foregroundStyle(.white)
+                            .background(ink.opacity(valid ? 1 : 0.72), in: RoundedRectangle(cornerRadius: 16))
                         }
                         .disabled(!valid || busy)
 
@@ -263,7 +253,7 @@ private struct AuthFormView: View {
             .background(.white, in: RoundedRectangle(cornerRadius: 14))
             .overlay {
                 RoundedRectangle(cornerRadius: 14)
-                    .stroke(focused ? AuthPalette.teal : AuthPalette.sand.opacity(0.65), lineWidth: focused ? 1.5 : 1)
+                    .stroke(focused ? ink : ink.opacity(0.18), lineWidth: focused ? 1.5 : 1)
                     .allowsHitTesting(false)
             }
             .accessibilityElement(children: .contain)
