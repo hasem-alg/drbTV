@@ -38,7 +38,7 @@ struct WelcomeView: View {
                 Button { authMode = .signUp } label: {
                     Text(L10n.t("Create account")).font(.headline)
                         .frame(maxWidth: .infinity).padding()
-                        .background(Color(red: 0.39, green: 0.14, blue: 0.97), in: Capsule())
+                        .background(Color.drbAccent, in: Capsule())
                 }
                 Button { authMode = .login } label: {
                     Text(L10n.t("Log in")).font(.headline)
@@ -55,13 +55,11 @@ struct WelcomeView: View {
             .padding(.top, 8)
             .padding(.bottom, 12)
         }
-        .sheet(item: $authMode) { mode in
+        .fullScreenCover(item: $authMode) { mode in
             AuthFormView(mode: mode) {
                 authMode = nil
                 hasEnteredApp = true
             }
-            .presentationDetents([.medium, .large])
-            .presentationDragIndicator(.visible)
         }
     }
 }
@@ -72,14 +70,24 @@ private enum AuthMode: String, Identifiable {
 }
 
 private struct AuthFormView: View {
-    let mode: AuthMode
+    @State private var mode: AuthMode
     let onSubmit: () -> Void
     @Environment(\.dismiss) private var dismiss
+    @AppStorage("drb.language") private var language = "ar"
     @State private var name = ""
     @State private var email = ""
     @State private var password = ""
+    @State private var showPassword = false
     @State private var busy = false
     @State private var message: String?
+    @FocusState private var focus: Field?
+
+    private enum Field { case name, email, password }
+
+    init(mode: AuthMode, onSubmit: @escaping () -> Void) {
+        _mode = State(initialValue: mode)
+        self.onSubmit = onSubmit
+    }
 
     private var title: String { L10n.t(mode == .signUp ? "Create account" : "Log in") }
     private var cleanEmail: String { email.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -88,42 +96,167 @@ private struct AuthFormView: View {
             && cleanEmail.contains("@") && password.count >= 6
     }
 
+    private let ink = Color(red: 0.09, green: 0.18, blue: 0.30)
+    private let paper = Color(red: 0.98, green: 0.97, blue: 0.95)
+
     var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    if mode == .signUp {
-                        TextField(L10n.t("Name"), text: $name).textContentType(.name)
-                    }
-                    TextField(L10n.t("Email"), text: $email)
-                        .textContentType(.emailAddress).keyboardType(.emailAddress)
-                        .textInputAutocapitalization(.never).autocorrectionDisabled()
-                    SecureField(L10n.t("Password"), text: $password)
-                        .textContentType(mode == .login ? .password : .newPassword)
-                } footer: {
-                    Text(L10n.t("Password must have at least 6 characters"))
-                }
-                Section {
-                    Button { submit() } label: {
-                        HStack {
-                            Spacer()
-                            if busy { ProgressView() } else { Text(title) }
-                            Spacer()
+        ZStack {
+            DRBWelcomeBackground()
+            Color.black.opacity(0.22).ignoresSafeArea()
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    HStack {
+                        Button { dismiss() } label: {
+                            Image(systemName: "xmark")
+                                .font(.system(size: 15, weight: .semibold))
+                                .frame(width: 42, height: 42)
+                                .background(.black.opacity(0.42), in: Circle())
                         }
-                    }.disabled(!valid || busy)
-                    if mode == .login {
-                        Button(L10n.t("Forgot password?")) { resetPassword() }
-                            .disabled(cleanEmail.isEmpty || busy)
+                        .accessibilityLabel(L10n.t("Close"))
+                        .disabled(busy)
+                        Spacer()
+                        LanguageMenu()
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 10)
+                            .background(.black.opacity(0.42), in: Capsule())
                     }
+                    .foregroundStyle(.white)
+
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("drb carply")
+                            .font(.system(size: 30, weight: .bold, design: .rounded))
+                        Text(L10n.t(mode == .login ? "Welcome back" : "Create your account"))
+                            .font(.system(size: 27, weight: .bold))
+                    }
+                    .foregroundStyle(.white)
+                    .shadow(color: .black.opacity(0.35), radius: 5, y: 2)
+                    .padding(.top, 30)
+
+                    VStack(alignment: .leading, spacing: 16) {
+                        if mode == .signUp {
+                            input(L10n.t("Name"), icon: "person", focused: focus == .name) {
+                                TextField("", text: $name)
+                                    .textContentType(.name)
+                                    .focused($focus, equals: .name)
+                                    .submitLabel(.next)
+                                    .onSubmit { focus = .email }
+                            }
+                        }
+                        input(L10n.t("Email"), icon: "envelope", focused: focus == .email) {
+                            TextField("", text: $email)
+                                .textContentType(.emailAddress)
+                                .keyboardType(.emailAddress)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
+                                .focused($focus, equals: .email)
+                                .submitLabel(.next)
+                                .onSubmit { focus = .password }
+                        }
+                        input(L10n.t("Password"), icon: "lock", focused: focus == .password) {
+                            Group {
+                                if showPassword {
+                                    TextField("", text: $password)
+                                } else {
+                                    SecureField("", text: $password)
+                                }
+                            }
+                            .textContentType(mode == .login ? .password : .newPassword)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                            .focused($focus, equals: .password)
+                            .submitLabel(.go)
+                            .onSubmit { submit() }
+                            Button {
+                                showPassword.toggle()
+                            } label: {
+                                Image(systemName: showPassword ? "eye.slash" : "eye")
+                                    .frame(width: 32, height: 36)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(L10n.t(showPassword ? "Hide password" : "Show password"))
+                        }
+                        if mode == .signUp {
+                            Text(L10n.t("Password must have at least 6 characters"))
+                                .font(.footnote).foregroundStyle(ink.opacity(0.75))
+                        }
+                        if mode == .login {
+                            Button(L10n.t("Forgot password?")) { resetPassword() }
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(ink)
+                                .disabled(cleanEmail.isEmpty || busy)
+                        }
+                        Button { submit() } label: {
+                            HStack {
+                                Spacer()
+                                if busy {
+                                    ProgressView().tint(.white)
+                                } else {
+                                    Text(title).font(.headline)
+                                }
+                                Spacer()
+                            }
+                            .frame(minHeight: 52)
+                            .foregroundStyle(.white)
+                            .background(ink.opacity(valid ? 1 : 0.72), in: RoundedRectangle(cornerRadius: 16))
+                        }
+                        .disabled(!valid || busy)
+
+                        if let message {
+                            Text(message)
+                                .font(.footnote)
+                                .foregroundStyle(ink)
+                                .accessibilityAddTraits(.updatesFrequently)
+                        }
+                        Divider()
+                        Button {
+                            mode = mode == .login ? .signUp : .login
+                            password = ""
+                            showPassword = false
+                            message = nil
+                            focus = nil
+                        } label: {
+                            Text(L10n.t(mode == .login ? "Create account" : "Log in"))
+                                .font(.subheadline.weight(.semibold))
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 4)
+                        }
+                        .foregroundStyle(ink)
+                        .disabled(busy)
+                    }
+                    .padding(22)
+                    .background(paper, in: RoundedRectangle(cornerRadius: 28))
+                    .shadow(color: .black.opacity(0.18), radius: 18, y: 8)
                 }
-                if let message { Section { Text(message).font(.footnote) } }
+                .padding(.horizontal, 22)
+                .padding(.top, 8)
+                .padding(.bottom, 24)
+                .frame(maxWidth: 520)
+                .frame(maxWidth: .infinity)
             }
-            .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button(L10n.t("Close")) { dismiss() }.disabled(busy)
-                }
+            .scrollDismissesKeyboard(.interactively)
+        }
+        .preferredColorScheme(.light)
+        .environment(\.layoutDirection, language == "ar" ? .rightToLeft : .leftToRight)
+    }
+
+    private func input<Content: View>(_ label: String, icon: String, focused: Bool,
+                                      @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 7) {
+            Text(label).font(.subheadline.weight(.semibold)).foregroundStyle(ink)
+            HStack(spacing: 10) {
+                Image(systemName: icon).foregroundStyle(ink.opacity(0.7))
+                content()
+                    .foregroundStyle(ink)
             }
+            .padding(.horizontal, 14)
+            .frame(minHeight: 50)
+            .background(.white, in: RoundedRectangle(cornerRadius: 14))
+            .overlay {
+                RoundedRectangle(cornerRadius: 14)
+                    .stroke(focused ? ink : ink.opacity(0.18), lineWidth: focused ? 1.5 : 1)
+                    .allowsHitTesting(false)
+            }
+            .accessibilityElement(children: .contain)
         }
     }
 
