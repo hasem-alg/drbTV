@@ -103,7 +103,6 @@ enum L10n {
         "Subscription": ["الاشتراك", "Suscripción", "Abonnement", "Abonelik"],
         "Purchase failed": ["فشلت عملية الشراء", "Compra fallida", "Échec de l’achat", "Satın alma başarısız"],
         "Purchase pending": ["الشراء قيد الموافقة", "Compra pendiente", "Achat en attente", "Satın alma beklemede"],
-        "Sign out failed": ["تعذر تسجيل الخروج. حاول مجددًا.", "No se pudo cerrar sesión. Inténtalo de nuevo.", "Déconnexion impossible. Réessayez.", "Çıkış yapılamadı. Tekrar deneyin."]
     ]
 }
 
