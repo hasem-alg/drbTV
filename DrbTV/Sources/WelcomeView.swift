@@ -4,24 +4,14 @@ import FirebaseAuth
 struct DRBWelcomeBackground: View {
     var body: some View {
         GeometryReader { geometry in
-            Image("Background")
-                .resizable()
-                .scaledToFill()
+            Image("Background").resizable().scaledToFill()
                 .frame(width: geometry.size.width, height: geometry.size.height)
                 .clipped()
                 .overlay {
-                    LinearGradient(
-                        stops: [
-                            .init(color: .black.opacity(0.00), location: 0.58),
-                            .init(color: .black.opacity(0.08), location: 0.76),
-                            .init(color: .black.opacity(0.36), location: 1.0)
-                        ],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
+                    LinearGradient(colors: [.clear, .black.opacity(0.36)],
+                                   startPoint: .center, endPoint: .bottom)
                 }
-        }
-        .ignoresSafeArea()
+        }.ignoresSafeArea()
     }
 }
 
@@ -29,100 +19,44 @@ struct WelcomeView: View {
     @Binding var hasEnteredApp: Bool
     @AppStorage("drb.language") private var language = "ar"
     @State private var authMode: AuthMode?
-    private var isArabic: Bool { language == "ar" }
 
     var body: some View {
-        GeometryReader { geometry in
-            ZStack(alignment: .bottom) {
-                DRBWelcomeBackground()
-
-                VStack(spacing: 0) {
-                    HStack {
-                        Button(isArabic ? "English" : "العربية") {
-                            language = isArabic ? "en" : "ar"
-                        }
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.white.opacity(0.95))
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
-                        .background(.black.opacity(0.18))
-                        .clipShape(Capsule())
-                        .accessibilityLabel(isArabic ? "Switch to English" : "التبديل إلى العربية")
-
-                        Spacer()
-
-                        Text("drb carply")
-                            .font(.system(size: 30, weight: .bold, design: .rounded))
-                            .foregroundStyle(.white)
-                            .shadow(color: .black.opacity(0.18), radius: 2, y: 1)
-                    }
-                    .environment(\.layoutDirection, .leftToRight)
-                    .padding(.horizontal, 24)
-                    .padding(.top, max(geometry.safeAreaInsets.top, 12) + 4)
-
-                    Spacer(minLength: 24)
-
-                    VStack(spacing: 0) {
-                        Text(isArabic ? "اعرض شاشة جوالك على شاشة سيارتك" : "Mirror your phone screen on your car display")
-                            .font(.system(size: 25, weight: .bold, design: .rounded))
-                            .foregroundStyle(.white)
-                            .multilineTextAlignment(.center)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.68)
-                            .shadow(color: .black.opacity(0.26), radius: 3, y: 1)
-                            .padding(.bottom, 24)
-
-                        Button { authMode = .signUp } label: {
-                            Text(isArabic ? "إنشاء حساب" : "Create account")
-                                .font(.system(size: 20, weight: .semibold, design: .rounded))
-                                .foregroundStyle(.white)
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 58)
-                                .background(
-                                    LinearGradient(
-                                        colors: [
-                                            Color(red: 0.43, green: 0.10, blue: 0.96),
-                                            Color(red: 0.34, green: 0.16, blue: 0.98)
-                                        ],
-                                        startPoint: .leading,
-                                        endPoint: .trailing
-                                    )
-                                )
-                                .clipShape(Capsule())
-                        }
-                        .padding(.bottom, 14)
-
-                        Button { authMode = .login } label: {
-                            Text(isArabic ? "تسجيل الدخول" : "Log in")
-                                .font(.system(size: 20, weight: .medium, design: .rounded))
-                                .foregroundStyle(.white)
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 52)
-                                .background(Color.black.opacity(0.24))
-                                .clipShape(Capsule())
-                        }
-                        .overlay(Capsule().stroke(.white.opacity(0.88), lineWidth: 1.2))
-                        .padding(.bottom, 14)
-
-                        Button(isArabic ? "متابعة كضيف" : "Continue as guest") {
-                            hasEnteredApp = true
-                        }
-                        .font(.system(size: 19, weight: .medium, design: .rounded))
-                        .foregroundStyle(.white.opacity(0.96))
-                        .shadow(color: .black.opacity(0.25), radius: 3, y: 1)
-                        .frame(height: 38)
-                    }
-                    .padding(.horizontal, 36)
-                    .padding(.bottom, max(geometry.safeAreaInsets.bottom, 18) + 14)
-                    .offset(y: geometry.size.height * 0.025)
+        ZStack {
+            DRBWelcomeBackground()
+            VStack(spacing: 16) {
+                HStack {
+                    LanguageMenu()
+                        .padding(10)
+                        .background(.black.opacity(0.4), in: Capsule())
+                    Spacer()
+                    Text("drb carply").font(.system(size: 30, weight: .bold, design: .rounded))
                 }
+                Spacer(minLength: 20)
+                Text(L10n.t("Mirror your phone screen on your car display"))
+                    .font(.title2.bold()).multilineTextAlignment(.center)
+                    .padding(.bottom, 8)
+                Button { authMode = .signUp } label: {
+                    Text(L10n.t("Create account")).font(.headline)
+                        .frame(maxWidth: .infinity).padding()
+                        .background(Color(red: 0.39, green: 0.14, blue: 0.97), in: Capsule())
+                }
+                Button { authMode = .login } label: {
+                    Text(L10n.t("Log in")).font(.headline)
+                        .frame(maxWidth: .infinity).padding()
+                        .background(.black.opacity(0.35), in: Capsule())
+                        .overlay(Capsule().stroke(.white.opacity(0.8)))
+                }
+                Button(L10n.t("Continue as guest")) {
+                    hasEnteredApp = true
+                }.font(.headline).padding(.vertical, 10)
             }
-            .frame(width: geometry.size.width, height: geometry.size.height)
-            .background(.black)
+            .foregroundStyle(.white)
+            .padding(.horizontal, 26)
+            .padding(.top, 8)
+            .padding(.bottom, 12)
         }
-        .preferredColorScheme(.light)
         .sheet(item: $authMode) { mode in
-            AuthFormView(mode: mode, isArabic: isArabic) {
+            AuthFormView(mode: mode) {
                 authMode = nil
                 hasEnteredApp = true
             }
@@ -139,7 +73,6 @@ private enum AuthMode: String, Identifiable {
 
 private struct AuthFormView: View {
     let mode: AuthMode
-    let isArabic: Bool
     let onSubmit: () -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var name = ""
@@ -148,16 +81,9 @@ private struct AuthFormView: View {
     @State private var busy = false
     @State private var message: String?
 
-    private var title: String {
-        isArabic ? (mode == .signUp ? "إنشاء حساب" : "تسجيل الدخول")
-                 : (mode == .signUp ? "Create account" : "Log in")
-    }
-
-    private var cleanEmail: String {
-        email.trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-
-    private var isValid: Bool {
+    private var title: String { L10n.t(mode == .signUp ? "Create account" : "Log in") }
+    private var cleanEmail: String { email.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var valid: Bool {
         (mode == .login || !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             && cleanEmail.contains("@") && password.count >= 6
     }
@@ -167,18 +93,15 @@ private struct AuthFormView: View {
             Form {
                 Section {
                     if mode == .signUp {
-                        TextField(isArabic ? "الاسم" : "Name", text: $name)
-                            .textContentType(.name)
+                        TextField(L10n.t("Name"), text: $name).textContentType(.name)
                     }
-                    TextField(isArabic ? "البريد الإلكتروني" : "Email", text: $email)
-                        .textContentType(.emailAddress)
-                        .keyboardType(.emailAddress)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                    SecureField(isArabic ? "كلمة المرور" : "Password", text: $password)
+                    TextField(L10n.t("Email"), text: $email)
+                        .textContentType(.emailAddress).keyboardType(.emailAddress)
+                        .textInputAutocapitalization(.never).autocorrectionDisabled()
+                    SecureField(L10n.t("Password"), text: $password)
                         .textContentType(mode == .login ? .password : .newPassword)
                 } footer: {
-                    Text(isArabic ? "كلمة المرور 6 أحرف على الأقل." : "Use at least 6 characters for your password.")
+                    Text(L10n.t("Password must have at least 6 characters"))
                 }
                 Section {
                     Button { submit() } label: {
@@ -187,30 +110,25 @@ private struct AuthFormView: View {
                             if busy { ProgressView() } else { Text(title) }
                             Spacer()
                         }
-                    }
-                    .disabled(!isValid || busy)
+                    }.disabled(!valid || busy)
                     if mode == .login {
-                        Button(isArabic ? "نسيت كلمة المرور؟" : "Forgot password?") { resetPassword() }
+                        Button(L10n.t("Forgot password?")) { resetPassword() }
                             .disabled(cleanEmail.isEmpty || busy)
                     }
                 }
-                if let message = message {
-                    Section { Text(message).font(.footnote) }
-                }
+                if let message { Section { Text(message).font(.footnote) } }
             }
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
+            .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(isArabic ? "إغلاق" : "Close") { dismiss() }
-                        .disabled(busy)
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button(L10n.t("Close")) { dismiss() }.disabled(busy)
                 }
             }
         }
     }
 
     private func submit() {
-        guard isValid, !busy else { return }
+        guard valid, !busy else { return }
         busy = true
         message = nil
         Task { @MainActor in
@@ -227,8 +145,7 @@ private struct AuthFormView: View {
                 password = ""
                 onSubmit()
             } catch {
-                message = isArabic ? "تعذر إكمال العملية. تحقق من البريد وكلمة المرور والاتصال."
-                                   : "Could not complete the request. Check your email, password and connection."
+                message = L10n.t("Request failed. Check your details and connection.")
             }
         }
     }
@@ -241,11 +158,9 @@ private struct AuthFormView: View {
             defer { busy = false }
             do {
                 try await Auth.auth().sendPasswordReset(withEmail: cleanEmail)
-                message = isArabic ? "إذا كان البريد مسجلاً فستصلك رسالة إعادة التعيين."
-                                   : "If this email is registered, you will receive a reset link."
+                message = L10n.t("If registered, you will receive a reset link.")
             } catch {
-                message = isArabic ? "تعذر إرسال الرابط. تحقق من البريد والاتصال."
-                                   : "Could not send the link. Check the email and connection."
+                message = L10n.t("Request failed. Check your details and connection.")
             }
         }
     }
