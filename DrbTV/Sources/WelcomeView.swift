@@ -51,7 +51,7 @@ struct WelcomeView: View {
 
                         Spacer()
 
-                        Text("TV drb")
+                        Text("drb")
                             .font(.system(size: 30, weight: .bold, design: .rounded))
                             .foregroundStyle(.white)
                             .shadow(color: .black.opacity(0.18), radius: 2, y: 1)
