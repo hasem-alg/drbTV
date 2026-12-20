@@ -29,6 +29,15 @@ enum L10n {
         return values[index]
     }
 
+    static func error(_ message: String) -> String {
+        switch message {
+        case "تعذّر تحميل خطط الاشتراك. تأكد من اتصالك بالإنترنت.": return t("Plans unavailable")
+        case "تعذّر التحقق من عملية الشراء.", "فشلت عملية الشراء. حاول مرة أخرى.": return t("Purchase failed")
+        case "عملية الشراء قيد الموافقة (مثلاً موافقة ولي الأمر).": return t("Purchase pending")
+        default: return message
+        }
+    }
+
     private static let translations: [String: [String]] = [
         "Sign out failed": ["تعذر تسجيل الخروج. حاول مجددًا.", "No se pudo cerrar sesión. Inténtalo de nuevo.", "Déconnexion impossible. Réessayez.", "Çıkış yapılamadı. Tekrar deneyin."],
         "Terms of use": ["شروط الاستخدام", "Términos de uso", "Conditions d’utilisation", "Kullanım koşulları"],
