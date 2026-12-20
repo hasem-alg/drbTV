@@ -30,7 +30,7 @@ struct AccountView: View {
                             .foregroundStyle(sub.isPro ? Color.green : Color.orange)
                         if let email = Auth.auth().currentUser?.email {
                             Text(email).font(.footnote).textSelection(.enabled)
-                            if Auth.auth().currentUser?.isEmailVerified == false {
+                            if !sub.isOwnerAccount && Auth.auth().currentUser?.isEmailVerified == false {
                                 Button(L10n.t("Verify email")) {
                                     Task { await sendVerification() }
                                 }
