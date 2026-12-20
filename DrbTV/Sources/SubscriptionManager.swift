@@ -2,6 +2,7 @@ import Foundation
 import StoreKit
 import CryptoKit
 import Security
+import FirebaseAuth
 
 /// معرّفات منتجات الاشتراك (لازم تطابق بالضبط المنتجات اللي تنشئها
 /// لاحقاً في App Store Connect داخل مجموعة اشتراك واحدة).
@@ -26,11 +27,16 @@ final class SubscriptionManager: ObservableObject {
     @Published var isLoading: Bool = false
     @Published var lastErrorMessage: String?
 
+    @Published private(set) var isOwnerAccount = false
+    private var authListener: NSObjectProtocol?
     private var updatesTask: Task<Void, Never>?
 
     private init() {
         isOwnerUnlocked = OwnerUnlock.isUnlocked()
         recomputeIsPro()
+        authListener = Auth.auth().addStateDidChangeListener { [weak self] _, user in
+            Task { @MainActor in self?.updateOwnerAccount(user) }
+        }
         updatesTask = listenForTransactionUpdates()
         Task { await loadProducts() }
         Task { await refreshEntitlements() }
@@ -121,7 +127,34 @@ final class SubscriptionManager: ObservableObject {
     }
 
     private func recomputeIsPro() {
-        isPro = isOwnerUnlocked || activeProductID != nil
+        isPro = isOwnerUnlocked || isOwnerAccount || activeProductID != nil
+    }
+
+    // Owner access is limited to the verified Firebase email address.
+    private func updateOwnerAccount(_ user: User?) {
+        guard let user, user.isEmailVerified, let email = user.email else {
+            isOwnerAccount = false
+            recomputeIsPro()
+            return
+        }
+        let normalized = email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let digest = SHA256.hash(data: Data(normalized.utf8))
+        let hash = digest.map { String(format: "%02x", $0) }.joined()
+        isOwnerAccount = hash == "ab318e1b04cad320b34f301b9be90b4b5702231709153ad32ddd252d38109826"
+        recomputeIsPro()
+    }
+
+    func refreshOwnerAccount() async {
+        guard let user = Auth.auth().currentUser else {
+            updateOwnerAccount(nil)
+            return
+        }
+        do {
+            try await user.reload()
+            updateOwnerAccount(Auth.auth().currentUser)
+        } catch {
+            // Keep the last known authenticated state during network outages.
+        }
     }
 
     // MARK: - فتح القفل الدائم للمالك
