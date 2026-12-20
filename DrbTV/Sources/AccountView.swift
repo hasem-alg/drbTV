@@ -5,6 +5,8 @@ struct AccountView: View {
     @Binding var hasEnteredApp: Bool
     @ObservedObject private var sub = SubscriptionManager.shared
     @AppStorage("drb.language") private var language = "ar"
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var verificationMessage: String?
     @State private var showPaywall = false
     @State private var showUnlock = false
     @State private var showSignOutError = false
@@ -28,6 +30,14 @@ struct AccountView: View {
                             .foregroundStyle(sub.isPro ? Color.green : Color.orange)
                         if let email = Auth.auth().currentUser?.email {
                             Text(email).font(.footnote).textSelection(.enabled)
+                            if Auth.auth().currentUser?.isEmailVerified == false {
+                                Button(L10n.t("Verify email")) {
+                                    Task { await sendVerification() }
+                                }
+                            }
+                            if let verificationMessage {
+                                Text(verificationMessage).font(.footnote)
+                            }
                         }
                         if !sub.isPro {
                             Button { showPaywall = true } label: {
@@ -65,6 +75,10 @@ struct AccountView: View {
             .background(Color.clear)
             .navigationTitle(L10n.t("Account"))
             .toolbarBackground(.hidden, for: .navigationBar)
+            .task { await sub.refreshOwnerAccount() }
+            .onChange(of: scenePhase) { phase in
+                if phase == .active { Task { await sub.refreshOwnerAccount() } }
+            }
             .sheet(isPresented: $showPaywall) { PaywallView() }
             .alert(L10n.t("Owner code"), isPresented: $showUnlock) {
                 SecureField(L10n.t("Owner code"), text: $code)
@@ -81,11 +95,23 @@ struct AccountView: View {
     }
 
     private var statusText: String {
-        if sub.isOwnerUnlocked { return L10n.t("Owner access") }
+        if sub.isOwnerUnlocked || sub.isOwnerAccount { return L10n.t("Owner access") }
         switch sub.activeProductID {
         case ProductID.monthly: return L10n.t("Monthly subscription")
         case ProductID.yearly: return L10n.t("Yearly subscription")
         default: return L10n.t("Not subscribed")
+        }
+    }
+
+    @MainActor
+    private func sendVerification() async {
+        guard let user = Auth.auth().currentUser else { return }
+        do {
+            Auth.auth().languageCode = language
+            try await user.sendEmailVerification()
+            verificationMessage = L10n.t("Verification email sent")
+        } catch {
+            verificationMessage = L10n.t("Request failed. Check your details and connection.")
         }
     }
 
