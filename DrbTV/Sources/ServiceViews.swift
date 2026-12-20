@@ -19,6 +19,7 @@ enum ServiceText {
     }
 
     private static let translations: [String: [String]] = [
+        "Quality settings": ["إعدادات الجودة", "Ajustes de calidad", "Réglages de qualité", "Kalite ayarları"],
         "Home": ["الرئيسية", "Inicio", "Accueil", "Ana sayfa"],
         "Quick access": ["وصول سريع", "Acceso rápido", "Accès rapide", "Hızlı erişim"],
         "Car connection": ["اتصال السيارة", "Conexión del auto", "Connexion voiture", "Araç bağlantısı"],
@@ -87,6 +88,11 @@ struct HomeDashboard: View {
                         shortcut("Files", icon: "folder.fill", to: .files)
                         shortcut("Audio", icon: "speaker.wave.2.fill", to: .audio)
                     }
+                    NavigationLink { MirrorQualitySettingsView() } label: {
+                        Label(ServiceText.t("Quality settings"), systemImage: "slider.horizontal.3")
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding().background(Color.drbCard, in: RoundedRectangle(cornerRadius: 16))
+                    }.foregroundStyle(Color.drbAccent)
                     Text(ServiceText.t("Recent files")).font(.title3.bold())
                     if let item = library.items.first {
                         Button { tab = .files } label: {
@@ -325,4 +331,30 @@ private func emptyLibrary(icon: String, title: String, detail: String) -> some V
         Text(detail).font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
     }
     .frame(maxWidth: .infinity).padding(28)
+}
+
+struct MirrorQualitySettingsView: View {
+    @ObservedObject private var receiver = MirrorReceiver.shared
+    @AppStorage("drb.showPreview") private var showPreview = true
+
+    private func name(_ quality: MirrorQuality) -> String {
+        switch quality {
+        case .low: return L10n.t("Fast")
+        case .medium: return L10n.t("Balanced")
+        case .high: return L10n.t("High")
+        }
+    }
+
+    var body: some View {
+        Form {
+            Picker(L10n.t("Quality"), selection: $receiver.quality) {
+                ForEach(MirrorQuality.allCases) { quality in
+                    Text(name(quality)).tag(quality)
+                }
+            }.pickerStyle(.segmented)
+            Toggle(L10n.t("Show preview"), isOn: $showPreview).tint(Color.drbAccent)
+        }
+        .navigationTitle(ServiceText.t("Quality settings"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
 }
