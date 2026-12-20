@@ -8,32 +8,19 @@ struct RootView: View {
         ZStack {
             DrbBackground()
             TabView {
-            StreamView()
-                .tabItem { Label("??", systemImage: "tv.fill") }
-            ComingSoonView(title: "???", icon: "car.fill")
-                .tabItem { Label("???", systemImage: "car.fill") }
-            ComingSoonView(title: "???", icon: "square.grid.2x2.fill")
-                .tabItem { Label("???", systemImage: "square.grid.2x2.fill") }
-            ComingSoonView(title: "???", icon: "speaker.wave.2.fill")
-                .tabItem { Label("???", systemImage: "speaker.wave.2.fill") }
-            AccountView(hasEnteredApp: $hasEnteredApp)
-                .tabItem { Label("?????", systemImage: "person.crop.circle.fill") }
+                StreamView()
+                    .tabItem { Label(L10n.t("Mirror iPhone"), systemImage: "tv.fill") }
+                ComingSoonView(title: L10n.t("Car"), icon: "car.fill")
+                    .tabItem { Label(L10n.t("Car"), systemImage: "car.fill") }
+                ComingSoonView(title: L10n.t("Files"), icon: "square.grid.2x2.fill")
+                    .tabItem { Label(L10n.t("Files"), systemImage: "square.grid.2x2.fill") }
+                ComingSoonView(title: L10n.t("Audio"), icon: "speaker.wave.2.fill")
+                    .tabItem { Label(L10n.t("Audio"), systemImage: "speaker.wave.2.fill") }
+                AccountView(hasEnteredApp: $hasEnteredApp)
+                    .tabItem { Label(L10n.t("Account"), systemImage: "person.crop.circle.fill") }
             }
-            .background(Color.clear)
             .tint(Color.drbAccent)
-            .overlay(alignment: .topLeading) {
-                Button(language == "ar" ? "English" : "��㩠�") {
-                    language = language == "ar" ? "en" : "ar"
-                }
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(Color.drbAccent)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .background(.white.opacity(0.9))
-                .clipShape(Capsule())
-                .padding(.leading, 14)
-                .padding(.top, 8)
-            }
+            .id(language)
         }
     }
 }
@@ -45,20 +32,16 @@ struct DrbBackground: View {
             .scaledToFill()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .clipped()
-            .overlay(Color.white.opacity(0.04))
             .ignoresSafeArea()
     }
 }
 
 extension Color {
-    // Clean light theme: white surfaces with dark text and a restrained navy accent.
     static let drbAccent = Color(red: 0.09, green: 0.18, blue: 0.30)
     static let drbCard = Color.white.opacity(0.94)
     static let drbText = Color.black.opacity(0.88)
     static let drbSecondaryText = Color.black.opacity(0.58)
 }
-
-// MARK: - ???? ??
 
 struct StreamView: View {
     @ObservedObject private var receiver = MirrorReceiver.shared
@@ -74,15 +57,14 @@ struct StreamView: View {
                     optionsCard
                     if receiver.isStreaming { liveCard }
                     qualityCard
-                    previewSection
+                    if showPreview { previewSection }
                     carPlayStatus
                 }
                 .padding()
-                .animation(.easeInOut(duration: 0.25), value: receiver.isStreaming)
             }
             .scrollContentBackground(.hidden)
             .background(Color.clear)
-            .navigationTitle("??")
+            .navigationTitle(L10n.t("Mirror iPhone"))
             .toolbarBackground(.hidden, for: .navigationBar)
             .overlay(BroadcastPickerHost().frame(width: 1, height: 1), alignment: .topLeading)
             .sheet(isPresented: $showPaywall) { PaywallView() }
@@ -92,152 +74,117 @@ struct StreamView: View {
     private var optionsCard: some View {
         VStack(spacing: 0) {
             OptionRow(icon: "rectangle.on.rectangle",
-                      title: "???? iPhone",
-                      subtitle: receiver.isStreaming ? "??? ???" : (sub.isPro ? "???? ????? ????" : "??? ?????? ??? Pro"),
+                      title: L10n.t("Mirror iPhone"),
+                      subtitle: receiver.isStreaming ? L10n.t("Live") :
+                        L10n.t(sub.isPro ? "Start mirroring" : "Subscription required"),
                       highlight: receiver.isStreaming) {
-                if sub.isPro {
-                    BroadcastPicker.shared.present()
-                } else {
-                    showPaywall = true
-                }
+                if sub.isPro { BroadcastPicker.shared.present() }
+                else { showPaywall = true }
             }
-            Divider().background(Color.black.opacity(0.08)).padding(.horizontal)
-            OptionRow(icon: "folder", title: "????? ???", subtitle: "???", enabled: false) {}
-            Divider().background(Color.black.opacity(0.08)).padding(.horizontal)
-            OptionRow(icon: "globe", title: "????", subtitle: "???", enabled: false) {}
+            Divider().padding(.horizontal)
+            OptionRow(icon: "folder", title: L10n.t("Files"),
+                      subtitle: L10n.t("Coming soon"), enabled: false) {}
+            Divider().padding(.horizontal)
+            OptionRow(icon: "globe", title: L10n.t("Web"),
+                      subtitle: L10n.t("Coming soon"), enabled: false) {}
         }
         .background(Color.drbCard)
         .clipShape(RoundedRectangle(cornerRadius: 24))
-        .overlay(RoundedRectangle(cornerRadius: 24).stroke(Color.black.opacity(0.08), lineWidth: 1))
     }
 
-    // ??? ?? ?????: ?????? + ?? ?????
+    private var qualityTitle: String {
+        switch receiver.quality {
+        case .low: return L10n.t("Lower delay and battery use")
+        case .medium: return L10n.t("Recommended for most use")
+        case .high: return L10n.t("Sharper image, higher usage")
+        }
+    }
+
+    private func qualityName(_ q: MirrorQuality) -> String {
+        switch q {
+        case .low: return L10n.t("Fast")
+        case .medium: return L10n.t("Balanced")
+        case .high: return L10n.t("High")
+        }
+    }
+
+    private var qualityCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(L10n.t("Quality")).font(.headline)
+            Picker(L10n.t("Quality"), selection: $receiver.quality) {
+                ForEach(MirrorQuality.allCases) { q in Text(qualityName(q)).tag(q) }
+            }
+            .pickerStyle(.segmented)
+            Text(qualityTitle).font(.footnote).foregroundStyle(.secondary)
+            Divider()
+            Toggle(L10n.t("Show preview"), isOn: $showPreview).tint(Color.drbAccent)
+        }
+        .padding()
+        .background(Color.drbCard)
+        .clipShape(RoundedRectangle(cornerRadius: 24))
+    }
+
     private var liveCard: some View {
         VStack(spacing: 14) {
-            HStack(spacing: 8) {
+            HStack {
                 Circle().fill(Color.red).frame(width: 10, height: 10)
-                Text("????? ???").font(.headline)
+                Text(L10n.t("Live")).font(.headline)
                 Spacer()
             }
-            HStack(spacing: 10) {
-                StatTile(value: "\(receiver.fps)", label: "??/?")
-                StatTile(value: "\(receiver.kbPerSecond)", label: "???????/?")
-                StatTile(value: resolutionText, label: "???")
+            HStack {
+                StatTile(value: String(receiver.fps), label: L10n.t("Frames/sec"))
+                StatTile(value: String(receiver.kbPerSecond), label: L10n.t("KB/sec"))
+                StatTile(value: resolutionText, label: L10n.t("Resolution"))
             }
             Button(role: .destructive) {
                 receiver.stopBroadcast()
             } label: {
-                Label("???? ?????", systemImage: "stop.fill")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
-                    .background(Color.red.opacity(0.18))
-                    .foregroundStyle(Color.red)
-                    .clipShape(RoundedRectangle(cornerRadius: 16))
+                Label(L10n.t("Stop mirroring"), systemImage: "stop.fill")
+                    .frame(maxWidth: .infinity).padding()
             }
-            Text("???? ??? ?? ???? ???? ?????? ? ????.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
         }
         .padding()
         .background(Color.drbCard)
         .clipShape(RoundedRectangle(cornerRadius: 24))
-        .overlay(RoundedRectangle(cornerRadius: 24).stroke(Color.black.opacity(0.08), lineWidth: 1))
-        .transition(.opacity.combined(with: .move(edge: .top)))
     }
 
     private var resolutionText: String {
         let s = receiver.resolution
-        guard s.width > 0 else { return "?" }
-        return "\(Int(s.width))?\(Int(s.height))"
+        guard s.width > 0 else { return "—" }
+        return "\(Int(s.width)) × \(Int(s.height))"
     }
 
-    // ???? ?????
-    private var qualityCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("???? ?????").font(.headline)
-            Picker("?????", selection: $receiver.quality) {
-                ForEach(MirrorQuality.allCases) { q in
-                    Text(q.title).tag(q)
-                }
-            }
-            .pickerStyle(.segmented)
-            Text(receiver.quality.subtitle)
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-            Divider().background(Color.black.opacity(0.08))
-            Toggle(isOn: $showPreview) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("??? ?????? ?? ????")
-                    Text("????? ???? ????")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            }
-            .tint(Color.drbAccent)
-        }
-        .padding()
-        .background(Color.drbCard)
-        .clipShape(RoundedRectangle(cornerRadius: 24))
-        .overlay(RoundedRectangle(cornerRadius: 24).stroke(Color.black.opacity(0.08), lineWidth: 1))
-    }
-
-    @ViewBuilder
     private var previewSection: some View {
-        if showPreview {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Text("???? ?????").font(.headline)
-                    Spacer()
-                    HStack(spacing: 6) {
-                        Circle()
-                            .fill(receiver.isStreaming ? Color.green : Color.gray)
-                            .frame(width: 8, height: 8)
-                        Text(receiver.isStreaming ? "???" : "????")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                ZStack {
-                    RoundedRectangle(cornerRadius: 20).fill(Color.drbCard)
-                    if let frame = receiver.latestFrame, receiver.isStreaming {
-                        Image(uiImage: frame)
-                            .resizable()
-                            .interpolation(.medium)
-                            .scaledToFit()
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
-                            .padding(8)
-                    } else {
-                        VStack(spacing: 8) {
-                            Image(systemName: "rectangle.dashed")
-                                .font(.largeTitle)
-                                .foregroundStyle(.secondary)
-                            Text("???? ????? iPhone? ?? ???? ?????")
-                                .font(.footnote)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                }
-                .frame(height: 320)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text(L10n.t("Preview")).font(.headline)
+                Spacer()
+                Text(L10n.t(receiver.isStreaming ? "Live" : "Waiting"))
+                    .font(.caption).foregroundStyle(.secondary)
             }
+            ZStack {
+                RoundedRectangle(cornerRadius: 20).fill(Color.drbCard)
+                if let frame = receiver.latestFrame, receiver.isStreaming {
+                    Image(uiImage: frame).resizable().scaledToFit().padding(8)
+                } else {
+                    VStack(spacing: 8) {
+                        Image(systemName: "rectangle.dashed").font(.largeTitle)
+                        Text(L10n.t("Start mirroring to see the preview")).font(.footnote)
+                    }.foregroundStyle(.secondary)
+                }
+            }.frame(height: 260)
         }
     }
 
     private var carPlayStatus: some View {
         VStack(spacing: 8) {
             Image(systemName: carPlay.isConnected ? "checkmark.circle.fill" : "car.side")
-                .font(.system(size: 40))
-                .foregroundStyle(carPlay.isConnected ? Color.green : Color.drbAccent)
-            Text(carPlay.isConnected ? "CarPlay ??" : "CarPlay ?? ??")
+                .font(.system(size: 40)).foregroundStyle(Color.drbAccent)
+            Text(L10n.t(carPlay.isConnected ? "CarPlay connected" : "CarPlay disconnected"))
                 .font(.title3.bold())
-            Text(carPlay.isConnected
-                 ? "????? ??? ???? ??? ???? ????."
-                 : "???? ????? ???? ??? ?????. ?????? ????? ??? ????.")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-        }
-        .padding(.top, 8)
+            Text(L10n.t(carPlay.isConnected ? "Your car is connected" : "Connect your car to use CarPlay"))
+                .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+        }.padding(.top, 8)
     }
 }
 
@@ -246,17 +193,9 @@ struct StatTile: View {
     let label: String
     var body: some View {
         VStack(spacing: 4) {
-            Text(value)
-                .font(.system(.title3, design: .rounded).bold())
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+            Text(value).font(.headline).monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
             Text(label).font(.caption).foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 12)
-        .background(Color.black.opacity(0.05))
-        .clipShape(RoundedRectangle(cornerRadius: 14))
+        }.frame(maxWidth: .infinity).padding(.vertical, 10)
     }
 }
 
@@ -267,29 +206,22 @@ struct OptionRow: View {
     var enabled = true
     var highlight = false
     let action: () -> Void
-
     var body: some View {
         Button(action: action) {
             HStack(spacing: 14) {
-                Image(systemName: icon)
-                    .font(.title2)
-                    .foregroundStyle(Color.drbAccent)
-                    .frame(width: 56, height: 56)
+                Image(systemName: icon).font(.title2).foregroundStyle(Color.drbAccent)
+                    .frame(width: 52, height: 52)
                     .background(Color.drbAccent.opacity(0.15))
                     .clipShape(RoundedRectangle(cornerRadius: 16))
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title).font(.headline).foregroundStyle(Color.drbText)
-                    Text(subtitle).font(.subheadline)
-                        .foregroundStyle(highlight ? Color.green : Color.secondary)
+                    Text(subtitle).font(.subheadline).foregroundStyle(highlight ? Color.green : Color.secondary)
                 }
                 Spacer()
-                Image(systemName: "arrow.up.left")
-                    .foregroundStyle(.secondary)
+                Image(systemName: "chevron.forward").foregroundStyle(.secondary)
             }
-            .padding()
-            .opacity(enabled ? 1 : 0.45)
-        }
-        .disabled(!enabled)
+            .padding().contentShape(Rectangle()).opacity(enabled ? 1 : 0.5)
+        }.disabled(!enabled)
     }
 }
 
@@ -300,14 +232,11 @@ struct ComingSoonView: View {
         NavigationStack {
             VStack(spacing: 12) {
                 Image(systemName: icon).font(.system(size: 48)).foregroundStyle(Color.drbAccent)
-                Text("???").font(.title2.bold())
+                Text(L10n.t("Coming soon")).font(.title2.bold())
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color.clear)
             .navigationTitle(title)
             .toolbarBackground(.hidden, for: .navigationBar)
         }
     }
 }
-
-
