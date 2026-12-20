@@ -1,4 +1,5 @@
 import SwiftUI
+import FirebaseAuth
 
 struct DRBWelcomeBackground: View {
     var body: some View {
@@ -28,7 +29,6 @@ struct WelcomeView: View {
     @Binding var hasEnteredApp: Bool
     @AppStorage("drb.language") private var language = "ar"
     @State private var authMode: AuthMode?
-    @State private var showNotConnected = false
     private var isArabic: Bool { language == "ar" }
 
     var body: some View {
@@ -123,15 +123,11 @@ struct WelcomeView: View {
         .preferredColorScheme(.light)
         .sheet(item: $authMode) { mode in
             AuthFormView(mode: mode, isArabic: isArabic) {
-                showNotConnected = true
+                authMode = nil
+                hasEnteredApp = true
             }
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
-        }
-        .alert(isArabic ? "تعذر الاتصال" : "Connection unavailable", isPresented: $showNotConnected) {
-            Button(isArabic ? "حسنًا" : "OK", role: .cancel) {}
-        } message: {
-            Text(isArabic ? "يمكنك المتابعة كضيف حاليًا." : "You can continue as a guest for now.")
         }
     }
 }
@@ -149,17 +145,21 @@ private struct AuthFormView: View {
     @State private var name = ""
     @State private var email = ""
     @State private var password = ""
+    @State private var busy = false
+    @State private var message: String?
 
     private var title: String {
-        isArabic
-            ? (mode == .signUp ? "إنشاء حساب" : "تسجيل الدخول")
-            : (mode == .signUp ? "Create account" : "Log in")
+        isArabic ? (mode == .signUp ? "إنشاء حساب" : "تسجيل الدخول")
+                 : (mode == .signUp ? "Create account" : "Log in")
+    }
+
+    private var cleanEmail: String {
+        email.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     private var isValid: Bool {
-        (mode == .login || !name.trimmingCharacters(in: .whitespaces).isEmpty)
-            && email.contains("@")
-            && password.count >= 6
+        (mode == .login || !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            && cleanEmail.contains("@") && password.count >= 6
     }
 
     var body: some View {
@@ -178,13 +178,24 @@ private struct AuthFormView: View {
                     SecureField(isArabic ? "كلمة المرور" : "Password", text: $password)
                         .textContentType(mode == .login ? .password : .newPassword)
                 } footer: {
-                    Text(isArabic ? "أدخل بياناتك للمتابعة." : "Enter your details to continue.")
+                    Text(isArabic ? "كلمة المرور 6 أحرف على الأقل." : "Use at least 6 characters for your password.")
                 }
-
                 Section {
-                    Button(title, action: onSubmit)
-                        .frame(maxWidth: .infinity, alignment: .center)
-                        .disabled(!isValid)
+                    Button { submit() } label: {
+                        HStack {
+                            Spacer()
+                            if busy { ProgressView() } else { Text(title) }
+                            Spacer()
+                        }
+                    }
+                    .disabled(!isValid || busy)
+                    if mode == .login {
+                        Button(isArabic ? "نسيت كلمة المرور؟" : "Forgot password?") { resetPassword() }
+                            .disabled(cleanEmail.isEmpty || busy)
+                    }
+                }
+                if let message = message {
+                    Section { Text(message).font(.footnote) }
                 }
             }
             .navigationTitle(title)
@@ -192,7 +203,49 @@ private struct AuthFormView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(isArabic ? "إغلاق" : "Close") { dismiss() }
+                        .disabled(busy)
                 }
+            }
+        }
+    }
+
+    private func submit() {
+        guard isValid, !busy else { return }
+        busy = true
+        message = nil
+        Task { @MainActor in
+            defer { busy = false }
+            do {
+                if mode == .signUp {
+                    let result = try await Auth.auth().createUser(withEmail: cleanEmail, password: password)
+                    let change = result.user.createProfileChangeRequest()
+                    change.displayName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+                    try? await change.commitChanges()
+                } else {
+                    _ = try await Auth.auth().signIn(withEmail: cleanEmail, password: password)
+                }
+                password = ""
+                onSubmit()
+            } catch {
+                message = isArabic ? "تعذر إكمال العملية. تحقق من البريد وكلمة المرور والاتصال."
+                                   : "Could not complete the request. Check your email, password and connection."
+            }
+        }
+    }
+
+    private func resetPassword() {
+        guard !cleanEmail.isEmpty, !busy else { return }
+        busy = true
+        message = nil
+        Task { @MainActor in
+            defer { busy = false }
+            do {
+                try await Auth.auth().sendPasswordReset(withEmail: cleanEmail)
+                message = isArabic ? "إذا كان البريد مسجلاً فستصلك رسالة إعادة التعيين."
+                                   : "If this email is registered, you will receive a reset link."
+            } catch {
+                message = isArabic ? "تعذر إرسال الرابط. تحقق من البريد والاتصال."
+                                   : "Could not send the link. Check the email and connection."
             }
         }
     }
