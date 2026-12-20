@@ -43,6 +43,8 @@ enum ServiceText {
         "Audio library is empty": ["مكتبة الصوت فارغة", "La biblioteca de audio está vacía", "La bibliothèque audio est vide", "Ses kitaplığı boş"],
         "Import an audio file to start listening.": ["استورد ملفًا صوتيًا لتشغيله.", "Importa un audio para escucharlo.", "Importez un fichier audio pour l’écouter.", "Dinlemek için bir ses dosyası aktarın."],
         "Import audio": ["استيراد صوت", "Importar audio", "Importer un audio", "Ses içe aktar"],
+        "Previous": ["السابق", "Anterior", "Précédent", "Önceki"],
+        "Next": ["التالي", "Siguiente", "Suivant", "Sonraki"],
         "Play": ["تشغيل", "Reproducir", "Lire", "Oynat"],
         "Pause": ["إيقاف مؤقت", "Pausar", "Pause", "Duraklat"],
         "Recent files": ["الملفات الأخيرة", "Archivos recientes", "Fichiers récents", "Son dosyalar"],
@@ -260,10 +262,16 @@ struct AudioLibraryView: View {
                             Slider(value: Binding(get: { audio.position }, set: { audio.seek($0) }),
                                    in: 0...max(audio.duration, 0.01))
                                 .tint(Color.drbAccent)
-                            Button { audio.play(current) } label: {
-                                Label(ServiceText.t(audio.playing ? "Pause" : "Play"),
-                                      systemImage: audio.playing ? "pause.fill" : "play.fill")
-                            }.buttonStyle(.borderedProminent).tint(Color.drbAccent)
+                            HStack(spacing: 24) {
+                                Button { audio.skip(by: -1) } label: { Image(systemName: "backward.end.fill") }
+                                    .accessibilityLabel(ServiceText.t("Previous"))
+                                Button { audio.play(current) } label: {
+                                    Label(ServiceText.t(audio.playing ? "Pause" : "Play"),
+                                          systemImage: audio.playing ? "pause.fill" : "play.fill")
+                                }.buttonStyle(.borderedProminent)
+                                Button { audio.skip(by: 1) } label: { Image(systemName: "forward.end.fill") }
+                                    .accessibilityLabel(ServiceText.t("Next"))
+                            }.tint(Color.drbAccent)
                         }.padding().background(Color.drbCard, in: RoundedRectangle(cornerRadius: 18))
                     }
                     if tracks.isEmpty {
