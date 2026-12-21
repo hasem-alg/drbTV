@@ -46,19 +46,17 @@ extension Color {
 
 struct StreamView: View {
     @ObservedObject private var receiver = MirrorReceiver.shared
-    @ObservedObject private var carPlay = CarPlayState.shared
-    @ObservedObject private var sub = SubscriptionManager.shared
     @AppStorage("drb.showPreview") private var showPreview = true
-    @State private var showPaywall = false
 
     var body: some View {
         ScrollView {
             VStack(spacing: 20) {
+                Text(VideoText.t("Screen preview stays on iPhone. CarPlay Video only plays supported video files."))
+                    .font(.footnote).foregroundStyle(.secondary)
                 optionsCard
                 if receiver.isStreaming { liveCard }
                 qualityCard
                 if showPreview { previewSection }
-                carPlayStatus
             }
             .padding()
         }
@@ -67,7 +65,6 @@ struct StreamView: View {
         .navigationTitle(L10n.t("Mirror iPhone"))
         .toolbarBackground(.hidden, for: .navigationBar)
         .overlay(BroadcastPickerHost().frame(width: 1, height: 1), alignment: .topLeading)
-        .sheet(isPresented: $showPaywall) { PaywallView() }
     }
 
     private var optionsCard: some View {
@@ -75,10 +72,9 @@ struct StreamView: View {
             OptionRow(icon: "rectangle.on.rectangle",
                       title: L10n.t("Mirror iPhone"),
                       subtitle: receiver.isStreaming ? L10n.t("Live") :
-                        L10n.t(sub.isPro ? "Start mirroring" : "Subscription required"),
+                        L10n.t("Start mirroring"),
                       highlight: receiver.isStreaming) {
-                if sub.isPro { BroadcastPicker.shared.present() }
-                else { showPaywall = true }
+                BroadcastPicker.shared.present()
             }
 
         }
@@ -170,16 +166,6 @@ struct StreamView: View {
         }
     }
 
-    private var carPlayStatus: some View {
-        VStack(spacing: 8) {
-            Image(systemName: carPlay.isConnected ? "checkmark.circle.fill" : "car.side")
-                .font(.system(size: 40)).foregroundStyle(Color.drbAccent)
-            Text(L10n.t(carPlay.isConnected ? "CarPlay connected" : "CarPlay disconnected"))
-                .font(.title3.bold())
-            Text(L10n.t(carPlay.isConnected ? "Your car is connected" : "Connect your car to use CarPlay"))
-                .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
-        }.padding(.top, 8)
-    }
 }
 
 struct StatTile: View {
