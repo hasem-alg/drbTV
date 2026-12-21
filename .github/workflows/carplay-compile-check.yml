@@ -1,0 +1,18 @@
+name: CarPlay compile check
+on:
+  push:
+    branches:
+      - carplay-video-setup
+jobs:
+  compile:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: Compile for simulator
+        run: |
+          set -o pipefail
+          xcodebuild -project DrbTV.xcodeproj -scheme DrbTV -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build | xcbeautify
