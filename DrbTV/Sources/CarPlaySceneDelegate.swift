@@ -44,12 +44,12 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         let videos = ServiceLibrary.shared.items.filter { $0.kind == .video }
         let sections: [CPListSection]
         if session?.supportsVideoPlayback != true {
-            sections = [CPListSection(items: [CPListItem(text: "Video unavailable on this vehicle", detailText: "CarPlay video requires a supported vehicle")])]
+            sections = [CPListSection(items: [CPListItem(text: VideoText.t("Video unavailable on this vehicle"), detailText: VideoText.t("CarPlay video requires a supported vehicle"))])]
         } else if videos.isEmpty {
-            sections = [CPListSection(items: [CPListItem(text: "No videos", detailText: "Import a video in Files on your iPhone")])]
+            sections = [CPListSection(items: [CPListItem(text: VideoText.t("No videos"), detailText: VideoText.t("Import a video in Files on your iPhone"))])]
         } else {
             let rows = videos.map { video -> CPListItem in
-                let row = CPListItem(text: video.title, detailText: current?.id == video.id && playing ? "Playing" : nil)
+                let row = CPListItem(text: video.title, detailText: current?.id == video.id && playing ? VideoText.t("Playing") : nil)
                 if #available(iOS 26.4, *) {
                     row.playbackConfiguration = CPPlaybackConfiguration(
                         preferredPresentation: .video,
