@@ -12,6 +12,9 @@ workflows:
         - pattern: main
           include: true
           source: true
+        - pattern: carplay-video-setup
+          include: true
+          source: true
     environment:
       groups:
         - drb_firebase
