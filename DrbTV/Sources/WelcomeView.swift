@@ -32,7 +32,7 @@ struct WelcomeView: View {
                     Text("drb carply").font(.system(size: 30, weight: .bold, design: .rounded))
                 }
                 Spacer(minLength: 20)
-                Text(L10n.t("Mirror your phone screen on your car display"))
+                Text(VideoText.t("Play videos on supported CarPlay screens"))
                     .font(.title2.bold()).multilineTextAlignment(.center)
                     .padding(.bottom, 8)
                 Button { authMode = .signUp } label: {
