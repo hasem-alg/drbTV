@@ -57,6 +57,10 @@ workflows:
         script: xcodegen generate
       - name: Set build number
         script: agvtool new-version -all "$PROJECT_BUILD_NUMBER"
+      - name: Fetch current App Store provisioning profiles
+        script: |
+          set -e
+          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create
       - name: Apply App Store provisioning profiles
         script: xcode-project use-profiles
       - name: Build signed IPA
