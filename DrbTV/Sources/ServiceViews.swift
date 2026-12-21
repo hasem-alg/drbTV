@@ -2,6 +2,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 import QuickLook
 import AVFoundation
+import AVKit
 import Combine
 
 enum ServiceText {
@@ -65,14 +66,14 @@ struct HomeDashboard: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     NavigationLink {
-                        StreamView()
+                        VideoLibraryView()
                     } label: {
                         ZStack(alignment: .bottomLeading) {
                             Image("Background").resizable().scaledToFill()
                                 .frame(height: 190).clipped()
                             LinearGradient(colors: [.clear, .black.opacity(0.72)], startPoint: .center, endPoint: .bottom)
                             HStack {
-                                Label(L10n.t("Mirror iPhone"), systemImage: "tv.fill")
+                                Label(VideoText.t("Videos"), systemImage: "play.rectangle.fill")
                                     .font(.title3.bold())
                                 Spacer()
                                 Image(systemName: "chevron.forward")
@@ -356,5 +357,79 @@ struct MirrorQualitySettingsView: View {
         }
         .navigationTitle(ServiceText.t("Quality settings"))
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+enum VideoText {
+    static func t(_ key: String) -> String {
+        let values: [String: [String]] = [
+            "Videos": ["الفيديوهات", "Videos", "Vídeos", "Vidéos", "Videolar"],
+            "Import video": ["استيراد فيديو", "Import video", "Importar vídeo", "Importer une vidéo", "Video içe aktar"],
+            "No videos": ["لا توجد فيديوهات", "No videos", "Sin vídeos", "Aucune vidéo", "Video yok"],
+            "Import a video in Files on your iPhone": ["استورد فيديو من الملفات على الآيفون", "Import a video in Files on your iPhone", "Importa un vídeo desde Archivos en el iPhone", "Importez une vidéo depuis Fichiers sur l’iPhone", "iPhone Dosyalar uygulamasından video aktarın"],
+            "Video unavailable on this vehicle": ["الفيديو غير متاح في هذه السيارة", "Video unavailable on this vehicle", "Vídeo no disponible en este vehículo", "Vidéo indisponible dans ce véhicule", "Bu araçta video kullanılamıyor"],
+            "CarPlay video requires a supported vehicle": ["يتطلب فيديو CarPlay سيارة تدعمه", "CarPlay video requires a supported vehicle", "CarPlay requiere un vehículo compatible", "CarPlay nécessite un véhicule compatible", "CarPlay video için desteklenen araç gerekir"],
+            "Playing": ["قيد التشغيل", "Playing", "Reproduciendo", "Lecture", "Oynatılıyor"],
+            "Play videos on supported CarPlay screens": ["شغّل الفيديو على شاشات CarPlay المدعومة", "Play videos on supported CarPlay screens", "Reproduce vídeos en pantallas CarPlay compatibles", "Lisez des vidéos sur les écrans CarPlay compatibles", "Desteklenen CarPlay ekranlarında video oynatın"]
+        ]
+        let index = ["ar": 0, "en": 1, "es": 2, "fr": 3, "tr": 4][UserDefaults.standard.string(forKey: "drb.language") ?? "ar"] ?? 1
+        return values[key]?[index] ?? key
+    }
+}
+
+struct VideoLibraryView: View {
+    @ObservedObject private var library = ServiceLibrary.shared
+    @State private var importing = false
+    @State private var selected: LibraryItem?
+
+    var body: some View {
+        List {
+            if library.items.filter({ $0.kind == .video }).isEmpty {
+                Text(VideoText.t("Import a video in Files on your iPhone"))
+                    .foregroundStyle(.secondary)
+            }
+            ForEach(library.items.filter { $0.kind == .video }) { item in
+                Button { selected = item } label: {
+                    Label(item.title, systemImage: "play.rectangle")
+                }
+            }
+        }
+        .navigationTitle(VideoText.t("Videos"))
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button { importing = true } label: {
+                    Label(VideoText.t("Import video"), systemImage: "plus")
+                }
+            }
+        }
+        .fileImporter(isPresented: $importing, allowedContentTypes: [.movie],
+                      allowsMultipleSelection: true) { result in
+            switch result {
+            case .success(let urls): library.importFiles(urls)
+            case .failure: break
+            }
+        }
+        .sheet(item: $selected) { item in
+            VideoPreviewPlayer(url: library.url(for: item))
+        }
+        .alert(L10n.t("Close"), isPresented: Binding(
+            get: { library.errorMessage != nil }, set: { if !$0 { library.errorMessage = nil } }
+        )) { Button(L10n.t("Close")) { library.errorMessage = nil } } message: {
+            Text(ServiceText.t(library.errorMessage ?? "Library operation failed"))
+        }
+    }
+}
+
+private struct VideoPreviewPlayer: View {
+    @State private var player: AVPlayer
+    @Environment(\.dismiss) private var dismiss
+    init(url: URL) { _player = State(initialValue: AVPlayer(url: url)) }
+    var body: some View {
+        VStack {
+            VideoPlayer(player: player)
+            Button(L10n.t("Close")) { dismiss() }.padding()
+        }
+        .onAppear { player.play() }
+        .onDisappear { player.pause() }
     }
 }
