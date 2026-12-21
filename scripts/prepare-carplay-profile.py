@@ -62,6 +62,12 @@ for profile in profiles:
     ent = data.get("Entitlements", {})
     if ent.get("com.apple.developer.carplay-video") is True:
         valid = True
+        for install_dir in (
+            pathlib.Path.home() / "Library/Developer/Xcode/UserData/Provisioning Profiles",
+            pathlib.Path.home() / "Library/MobileDevice/Provisioning Profiles",
+        ):
+            install_dir.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(profile, install_dir / (data["UUID"] + ".mobileprovision"))
 if not valid:
     raise SystemExit("New profile lacks CarPlay Video. Verify the App ID capability in Apple Developer.")
 
