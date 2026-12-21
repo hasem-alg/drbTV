@@ -20,6 +20,9 @@ enum ServiceText {
     }
 
     private static let translations: [String: [String]] = [
+        "Check Settings > General > CarPlay > your car > Customize for drb carply.": ["افتح الإعدادات ثم عام ثم CarPlay ثم سيارتك ثم تخصيص، وابحث عن drb carply.", "Abre Ajustes > General > CarPlay > tu auto > Personalizar y busca drb carply.", "Ouvrez Réglages > Général > CarPlay > votre voiture > Personnaliser et cherchez drb carply.", "Ayarlar > Genel > CarPlay > aracınız > Özelleştir bölümünde drb carply arayın."],
+        "CarPlay Video appears only in vehicles that support video playback. Park the vehicle before testing.": ["يظهر CarPlay Video فقط في السيارات التي تدعم تشغيل الفيديو. أوقف السيارة قبل التجربة.", "CarPlay Video solo aparece en vehículos compatibles. Estaciona antes de probar.", "CarPlay Video apparaît uniquement dans les véhicules compatibles. Stationnez avant le test.", "CarPlay Video yalnızca uyumlu araçlarda görünür. Testten önce aracı park edin."],
+        "If the app is missing from Customize, confirm video support with your vehicle manufacturer.": ["إذا لم يظهر التطبيق في تخصيص، تأكد من دعم الفيديو لدى وكيل السيارة.", "Si la app no aparece en Personalizar, confirma la compatibilidad con el fabricante.", "Si l’app manque dans Personnaliser, vérifiez la prise en charge auprès du constructeur.", "Uygulama Özelleştir’de yoksa video desteğini araç üreticisine sorun."],
         "Quality settings": ["إعدادات الجودة", "Ajustes de calidad", "Réglages de qualité", "Kalite ayarları"],
         "Home": ["الرئيسية", "Inicio", "Accueil", "Ana sayfa"],
         "Quick access": ["وصول سريع", "Acceso rápido", "Accès rapide", "Hızlı erişim"],
@@ -156,6 +159,9 @@ struct CarStatusView: View {
                             Text(ServiceText.t("Connect your iPhone using USB or wireless CarPlay."))
                             Text(ServiceText.t("Open CarPlay in your car settings and select your iPhone."))
                             Text(ServiceText.t("Check that Siri is enabled on the iPhone."))
+                            Text(ServiceText.t("Check Settings > General > CarPlay > your car > Customize for drb carply."))
+                            Text(ServiceText.t("CarPlay Video appears only in vehicles that support video playback. Park the vehicle before testing."))
+                            Text(ServiceText.t("If the app is missing from Customize, confirm video support with your vehicle manufacturer."))
                         }.font(.subheadline).padding(.top, 10)
                     }
                     .padding().background(Color.drbCard, in: RoundedRectangle(cornerRadius: 18))
