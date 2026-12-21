@@ -83,6 +83,15 @@ struct HomeDashboard: View {
                         .frame(height: 190).clipShape(RoundedRectangle(cornerRadius: 24))
                     }
                     .buttonStyle(.plain)
+                    NavigationLink { StreamView() } label: {
+                        HStack {
+                            Label(L10n.t("Mirror iPhone"), systemImage: "rectangle.on.rectangle")
+                            Spacer()
+                            Image(systemName: "chevron.forward")
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding().background(Color.drbCard, in: RoundedRectangle(cornerRadius: 16))
+                    }.foregroundStyle(Color.drbAccent)
                     Text(ServiceText.t("Quick access")).font(.title3.bold())
                     HStack(spacing: 12) {
                         shortcut("Car", icon: "car.fill", to: .car)
@@ -363,6 +372,7 @@ struct MirrorQualitySettingsView: View {
 enum VideoText {
     static func t(_ key: String) -> String {
         let values: [String: [String]] = [
+            "Screen preview stays on iPhone. CarPlay Video only plays supported video files.": ["معاينة الشاشة تظهر على الآيفون. تدعم CarPlay Video تشغيل ملفات الفيديو على السيارات المتوافقة.", "Screen preview stays on iPhone. CarPlay Video only plays supported video files.", "La vista previa queda en el iPhone. CarPlay Video reproduce archivos de vídeo compatibles.", "L’aperçu reste sur l’iPhone. CarPlay Video lit les fichiers vidéo compatibles.", "Önizleme iPhone’da kalır. CarPlay Video uyumlu video dosyalarını oynatır."],
             "Videos": ["الفيديوهات", "Videos", "Vídeos", "Vidéos", "Videolar"],
             "Import video": ["استيراد فيديو", "Import video", "Importar vídeo", "Importer une vidéo", "Video içe aktar"],
             "No videos": ["لا توجد فيديوهات", "No videos", "Sin vídeos", "Aucune vidéo", "Video yok"],
