@@ -47,10 +47,17 @@ certificate_id = matching[0]["id"]
 
 out = pathlib.Path("build/carplay-profiles").resolve()
 out.mkdir(parents=True, exist_ok=True)
-name = "drbTV CarPlay Video " + os.environ.get("PROJECT_BUILD_NUMBER", "build")
-run(["app-store-connect", "profiles", "create", bundle_id,
-     "--certificate-ids", certificate_id, "--type", "IOS_APP_STORE",
-     "--name", name, "--save", "--profiles-dir", str(out)])
+existing = cli("profiles", "list", "--type", "IOS_APP_STORE", "--state", "ACTIVE",
+               "--name", "drbTV CarPlay Video 39")
+existing = [p for p in existing if p["attributes"].get("name") == "drbTV CarPlay Video 39"]
+if existing:
+    run(["app-store-connect", "profiles", "get", existing[0]["id"],
+         "--save", "--profiles-dir", str(out)])
+else:
+    name = "drbTV CarPlay Video " + os.environ.get("PROJECT_BUILD_NUMBER", "build")
+    run(["app-store-connect", "profiles", "create", bundle_id,
+         "--certificate-ids", certificate_id, "--type", "IOS_APP_STORE",
+         "--name", name, "--save", "--profiles-dir", str(out)])
 
 import plistlib
 profiles = list(out.glob("*.mobileprovision"))
@@ -60,7 +67,8 @@ valid = False
 for profile in profiles:
     data = plistlib.loads(run(["security", "cms", "-D", "-i", str(profile)]))
     ent = data.get("Entitlements", {})
-    if ent.get("com.apple.developer.carplay-video") is True:
+    if (ent.get("com.apple.developer.carplay-video") is True and
+            ent.get("application-identifier", "").endswith("." + bundle)):
         valid = True
         for install_dir in (
             pathlib.Path.home() / "Library/Developer/Xcode/UserData/Provisioning Profiles",
