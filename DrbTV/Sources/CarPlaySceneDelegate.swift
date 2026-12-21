@@ -23,6 +23,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         controller = interfaceController
         session = CPSessionConfiguration(delegate: self)
         CarPlayState.shared.isConnected = true
+        installRootTemplate(on: interfaceController)
         refreshList()
         libraryObservation = ServiceLibrary.shared.$items.dropFirst()
             .receive(on: DispatchQueue.main)
@@ -39,6 +40,31 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         CarPlayState.shared.isConnected = false
     }
 
+    private func installRootTemplate(on interfaceController: CPInterfaceController) {
+        let videos = CPListTemplate(title: VideoText.t("Videos"), sections: [])
+        videos.tabTitle = VideoText.t("Videos")
+        videos.tabImage = UIImage(systemName: "play.rectangle")
+        list = videos
+
+        let info = CPListItem(text: VideoText.t("CarPlay video requires a supported vehicle"),
+                              detailText: VideoText.t("Screen preview stays on iPhone. CarPlay Video only plays supported video files."))
+        let settings = CPListTemplate(title: "drb carply", sections: [CPListSection(items: [info])])
+        settings.tabTitle = L10n.t("Settings")
+        settings.tabImage = UIImage(systemName: "info.circle")
+        let tabs = CPTabBarTemplate(templates: [videos, settings])
+        interfaceController.setRootTemplate(tabs, animated: false) { [weak self, weak interfaceController] success, error in
+            if !success {
+                print("drb CarPlay tab root failed: \\(String(describing: error))")
+                Task { @MainActor in
+                    guard let self, let interfaceController, self.controller === interfaceController else { return }
+                    interfaceController.setRootTemplate(videos, animated: false) { ok, fallbackError in
+                        if !ok { print("drb CarPlay list root failed: \\(String(describing: fallbackError))") }
+                    }
+                }
+            }
+        }
+    }
+
     private var videoSupported: Bool {
         if #available(iOS 26.4, *) { return session?.supportsVideoPlayback == true }
         return false
@@ -48,16 +74,14 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         guard let controller else { return }
         let videos = ServiceLibrary.shared.items.filter { $0.kind == .video }
         let sections: [CPListSection]
-        if !videoSupported {
-            sections = [CPListSection(items: [CPListItem(text: VideoText.t("Video unavailable on this vehicle"), detailText: VideoText.t("CarPlay video requires a supported vehicle"))])]
-        } else if videos.isEmpty {
+        if videos.isEmpty {
             sections = [CPListSection(items: [CPListItem(text: VideoText.t("No videos"), detailText: VideoText.t("Import a video in Files on your iPhone"))])]
         } else {
             let rows = videos.map { video -> CPListItem in
                 let row = CPListItem(text: video.title, detailText: current?.id == video.id && playing ? VideoText.t("Playing") : nil)
                 if #available(iOS 26.4, *) {
                     row.playbackConfiguration = CPPlaybackConfiguration(
-                        preferredPresentation: .video,
+                        preferredPresentation: videoSupported ? .video : .audio,
                         playbackAction: current?.id == video.id && playing ? .pause : .play,
                         elapsedTime: current?.id == video.id ? position : .zero,
                         duration: current?.id == video.id ? duration : .zero)
@@ -80,7 +104,6 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     }
 
     private func toggle(_ item: LibraryItem) {
-        guard videoSupported else { return }
         if current?.id == item.id, let player {
             if playing { player.pause(); playing = false }
             else { player.play(); playing = true }
