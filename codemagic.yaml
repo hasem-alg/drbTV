@@ -59,8 +59,15 @@ workflows:
         script: agvtool new-version -all "$PROJECT_BUILD_NUMBER"
       - name: Fetch current App Store provisioning profiles
         script: |
+          mkdir -p /tmp/xcodebuild_logs build/diagnostics
+          set +e
+          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create > build/diagnostics/profile-fetch.txt 2>&1
+          result=$?
           set -e
-          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create
+          echo "Profile fetch exit code: $result"
+          if [ "$result" -ne 0 ]; then
+            echo "Profile fetch failed; continuing with installed profiles for diagnosis."
+          fi
       - name: Apply App Store provisioning profiles
         script: xcode-project use-profiles
       - name: Build signed IPA
@@ -68,6 +75,7 @@ workflows:
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
+      - build/diagnostics/*.txt
     publishing:
       app_store_connect:
         auth: integration
