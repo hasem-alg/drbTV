@@ -39,11 +39,16 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         CarPlayState.shared.isConnected = false
     }
 
+    private var videoSupported: Bool {
+        if #available(iOS 26.4, *) { return session?.supportsVideoPlayback == true }
+        return false
+    }
+
     private func refreshList() {
         guard let controller else { return }
         let videos = ServiceLibrary.shared.items.filter { $0.kind == .video }
         let sections: [CPListSection]
-        if session?.supportsVideoPlayback != true {
+        if !videoSupported {
             sections = [CPListSection(items: [CPListItem(text: VideoText.t("Video unavailable on this vehicle"), detailText: VideoText.t("CarPlay video requires a supported vehicle"))])]
         } else if videos.isEmpty {
             sections = [CPListSection(items: [CPListItem(text: VideoText.t("No videos"), detailText: VideoText.t("Import a video in Files on your iPhone"))])]
@@ -75,7 +80,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     }
 
     private func toggle(_ item: LibraryItem) {
-        guard session?.supportsVideoPlayback == true else { return }
+        guard videoSupported else { return }
         if current?.id == item.id, let player {
             if playing { player.pause(); playing = false }
             else { player.play(); playing = true }
