@@ -57,19 +57,10 @@ workflows:
         script: xcodegen generate
       - name: Set build number
         script: agvtool new-version -all "$PROJECT_BUILD_NUMBER"
-      - name: Fetch current App Store provisioning profiles
-        script: |
-          mkdir -p /tmp/xcodebuild_logs build/diagnostics
-          set +e
-          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create > build/diagnostics/profile-fetch.txt 2>&1
-          result=$?
-          set -e
-          echo "Profile fetch exit code: $result"
-          if [ "$result" -ne 0 ]; then
-            echo "Profile fetch failed; continuing with installed profiles for diagnosis."
-          fi
-      - name: Apply App Store provisioning profiles
-        script: xcode-project use-profiles
+      - name: Prepare and verify CarPlay Video profile
+        script: python3 scripts/prepare-carplay-profile.py
+      - name: Apply verified App Store provisioning profiles
+        script: xcode-project use-profiles --profile "$CM_BUILD_DIR/build/carplay-profiles/*.mobileprovision" --archive-method app-store
       - name: Build signed IPA
         script: xcode-project build-ipa --project "$CM_BUILD_DIR/DrbTV.xcodeproj" --scheme DrbTV
     artifacts:
