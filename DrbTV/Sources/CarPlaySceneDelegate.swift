@@ -41,7 +41,8 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     }
 
     private func installRootTemplate(on interfaceController: CPInterfaceController) {
-        let videos = CPListTemplate(title: VideoText.t("Videos"), sections: [])
+        let placeholder = CPListItem(text: VideoText.t("No videos"), detailText: VideoText.t("Import a video in Files on your iPhone"))
+        let videos = CPListTemplate(title: VideoText.t("Videos"), sections: [CPListSection(items: [placeholder])])
         videos.tabTitle = VideoText.t("Videos")
         videos.tabImage = UIImage(systemName: "play.rectangle")
         list = videos
@@ -54,11 +55,11 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         let tabs = CPTabBarTemplate(templates: [videos, settings])
         interfaceController.setRootTemplate(tabs, animated: false) { [weak self, weak interfaceController] success, error in
             if !success {
-                print("drb CarPlay tab root failed: \\(String(describing: error))")
+                print("drb CarPlay tab root failed: \(String(describing: error))")
                 Task { @MainActor in
                     guard let self, let interfaceController, self.controller === interfaceController else { return }
                     interfaceController.setRootTemplate(videos, animated: false) { ok, fallbackError in
-                        if !ok { print("drb CarPlay list root failed: \\(String(describing: fallbackError))") }
+                        if !ok { print("drb CarPlay list root failed: \(String(describing: fallbackError))") }
                     }
                 }
             }
