@@ -38,8 +38,7 @@ targets:
         PRODUCT_NAME: DrbTV
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         TARGETED_DEVICE_FAMILY: "1"
-        # لاحقاً بعد موافقة أبل على صلاحية CarPlay:
-        # CODE_SIGN_ENTITLEMENTS: DrbTV/DrbTV-CarPlay.entitlements
+        CODE_SIGN_ENTITLEMENTS: DrbTV/DrbTV-CarPlay.entitlements
     info:
       path: DrbTV/Info.plist
       properties:
