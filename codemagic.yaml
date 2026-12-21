@@ -71,18 +71,3 @@ workflows:
       app_store_connect:
         auth: integration
 
-  drb_testflight_distribution:
-    name: drb TV TestFlight distribution check
-    max_build_duration: 20
-    instance_type: mac_mini_m2
-    integrations:
-      app_store_connect: sindar_appstore
-    environment:
-      vars:
-        APP_STORE_APP_ID: "6846426882"
-      xcode: latest
-    scripts:
-      - name: Check build 40 and existing internal testing groups
-        script: python3 scripts/check-testflight.py
-    artifacts:
-      - build/diagnostics/testflight.txt
